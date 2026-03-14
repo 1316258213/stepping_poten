@@ -1,0 +1,54 @@
+# STM32/FreeRTOS 工程 .gitignore
+
+# 编译输出
+EWARM/test/Obj/
+EWARM/test/Exe/
+EWARM/test/List/
+EWARM/test/*.dep
+EWARM/test/*.pbi*
+EWARM/test/*.xcl
+EWARM/test/*.db*
+EWARM/test/*.crun
+EWARM/test/*.dbgdt
+EWARM/test/*.dnx
+EWARM/test/*.test.*
+EWARM/test/*.wsdt
+EWARM/test/*.general.xcl
+EWARM/test/*.driver.xcl
+
+# IAR 工程临时文件
+EWARM/*.ewd
+EWARM/*.ewt
+EWARM/*.bak
+EWARM/*.ewp.lock
+EWARM/settings/
+
+# CubeMX 生成的备份文件
+*.ioc-backup
+
+# 用户日志/临时文件
+*.log
+*.tmp
+*.bak
+~$*
+
+# VSCode 配置
+.vscode/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 其他常见忽略
+*.swp
+*.swo
+*.swn
+
+# 不忽略源码、配置和工程文件
+!Core/**
+!Drivers/**
+!Middlewares/**
+!EWARM/*.ewp
+!EWARM/*.eww
+!EWARM/*.ewd
+!test.ioc

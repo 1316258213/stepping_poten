@@ -1,0 +1,1002 @@
+###############################################################################
+#
+# IAR ELF Linker V8.40.1.212/W32 for ARM                  14/Mar/2026  15:51:29
+# Copyright 2007-2019 IAR Systems AB.
+#
+#    Output file  =
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Exe\stepping.out
+#    Map file     =
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\List\stepping.map
+#    Command line =
+#        -f C:\Users\Administrator\AppData\Local\Temp\EW9577.tmp
+#        (C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\bsp_41949.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\bsp_delay.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\cmsis_os.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\croutine.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\dma.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\event_groups.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\flash.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\freertos.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\gpio.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\heap_4.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\lens_ctl.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\list.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\main.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\port.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\portasm.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\queue.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\spi.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\startup_stm32f103xb.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_cortex.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_dma.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_exti.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_flash.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_flash_ex.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_gpio.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_gpio_ex.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_msp.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_pwr.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_rcc.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_rcc_ex.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_spi.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_tim.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_tim_ex.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_timebase_tim.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_hal_uart.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stm32f1xx_it.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\stream_buffer.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\system_stm32f1xx.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\tasks.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\tim.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\timers.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\usart.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\usart1.o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj\usart3.o
+#        --no_out_extension -o
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\Exe\stepping.out
+#        --redirect _Printf=_PrintfFullNoMb --redirect _Scanf=_ScanfFullNoMb
+#        --map
+#        C:\Users\Administrator\Documents\stepping\EWARM\stepping\List\stepping.map
+#        --config
+#        C:\Users\Administrator\Documents\stepping\EWARM/stm32f103xb_flash.icf
+#        --semihosting --entry __iar_program_start --vfe --text_out locale)
+#
+###############################################################################
+
+*******************************************************************************
+*** RUNTIME MODEL ATTRIBUTES
+***
+
+CppFlavor       = *
+__SystemLibrary = DLib
+__dlib_version  = 6
+
+
+*******************************************************************************
+*** HEAP SELECTION
+***
+
+The basic heap was selected because no calls to memory allocation
+functions were found in the application outside of system library
+functions, and there are calls to deallocation functions in the
+application.
+
+
+*******************************************************************************
+*** PLACEMENT SUMMARY
+***
+
+"A0":  place at address 0x800'0000 { ro section .intvec };
+"P1":  place in [from 0x800'0000 to 0x801'ffff] { ro };
+define block CSTACK with size = 1K, alignment = 8 { };
+define block HEAP with size = 512, alignment = 8 { };
+"P2":  place in [from 0x2000'0000 to 0x2000'4fff] {
+          rw, block CSTACK, block HEAP };
+initialize by copy { rw };
+
+  Section            Kind         Address    Size  Object
+  -------            ----         -------    ----  ------
+"A0":                                        0xec
+  .intvec            ro code   0x800'0000    0xec  startup_stm32f103xb.o [1]
+                             - 0x800'00ec    0xec
+
+"P1":                                      0x8812
+  .text              ro code   0x800'00ec   0xfc6  xprintffull_nomb.o [2]
+  .text              ro code   0x800'10b2    0x3a  zero_init3.o [4]
+  .text              ro code   0x800'10ec    0x16  strchr.o [4]
+  .rodata            const     0x800'1102     0x2  xlocale_c.o [2]
+  .text              ro code   0x800'1104    0x40  xfail_s.o [2]
+  .text              ro code   0x800'1144    0x14  strlen_small.o [4]
+  .text              ro code   0x800'1158    0x58  memchr.o [4]
+  .text              ro code   0x800'11b0    0x18  ABImemcpy_small.o [4]
+  .text              ro code   0x800'11c8    0x70  frexp.o [3]
+  .text              ro code   0x800'1238    0x2e  DblCmpLe.o [3]
+  .rodata            const     0x800'1266     0x1  xlocale_c.o [2]
+  .text              ro code   0x800'1268    0x2e  DblCmpGe.o [3]
+  .text              ro code   0x800'1298   0x13a  ldexp.o [3]
+  .text              ro code   0x800'13d4    0x3a  DblToS32.o [3]
+  .text              ro code   0x800'1410    0x22  S32ToDbl.o [3]
+  .text              ro code   0x800'1434    0xe2  DblSub.o [3]
+  .text              ro code   0x800'1518   0x246  DblDiv.o [3]
+  .text              ro code   0x800'1760    0x28  DblToU32.o [3]
+  .text              ro code   0x800'1788    0x1a  U32ToDbl.o [3]
+  .text              ro code   0x800'17a4   0x1a2  DblMul.o [3]
+  .text              ro code   0x800'1948     0x8  xlocale_c.o [2]
+  .text              ro code   0x800'1950   0x230  I64DivMod.o [4]
+  .text              ro code   0x800'1b80     0x6  abort.o [2]
+  .text              ro code   0x800'1b88   0x16a  DblAdd.o [3]
+  .text              ro code   0x800'1cf4     0x2  I64DivZer.o [4]
+  .text              ro code   0x800'1cf8    0x14  exit.o [5]
+  .text              ro code   0x800'1d0c   0xc1c  lens_ctl.o [1]
+  .text              ro code   0x800'2928   0x1c8  stm32f1xx_hal_gpio.o [1]
+  .text              ro code   0x800'2af0   0xa04  bsp_41949.o [1]
+  .text              ro code   0x800'34f4    0xb8  flash.o [1]
+  .text              ro code   0x800'35ac    0x28  printf.o [2]
+  .text              ro code   0x800'35d4   0x684  stm32f1xx_hal_uart.o [1]
+  .text              ro code   0x800'3c58   0x19c  cmsis_os.o [1]
+  .text              ro code   0x800'3df4    0x50  bsp_delay.o [1]
+  .text              ro code   0x800'3e44    0x28  stm32f1xx_hal.o [1]
+  .text              ro code   0x800'3e6c   0x118  spi.o [1]
+  .text              ro code   0x800'3f84   0x3c4  stm32f1xx_hal_tim.o [1]
+  .text              ro code   0x800'4348    0x24  FltCmpGe.o [3]
+  .text              ro code   0x800'436c    0x24  FltCmpLe.o [3]
+  .text              ro code   0x800'4390    0x1c  U32ToFlt.o [3]
+  .text              ro code   0x800'43ac    0x80  FltSub.o [3]
+  .text              ro code   0x800'442c    0xfc  FltDiv.o [3]
+  .text              ro code   0x800'4528    0x24  S32ToFlt.o [3]
+  .text              ro code   0x800'454c    0xd8  FltMul.o [3]
+  .text              ro code   0x800'4624    0xe2  FltAdd.o [3]
+  .text              ro code   0x800'4708    0x2a  FltToS32.o [3]
+  .text              ro code   0x800'4734   0x16c  stm32f1xx_hal_flash.o [1]
+  .text              ro code   0x800'48a0    0xd4  stm32f1xx_hal_flash_ex.o [1]
+  .text              ro code   0x800'4974   0x248  usart.o [1]
+  .text              ro code   0x800'4bbc     0xc  stm32f1xx_hal.o [1]
+  .text              ro code   0x800'4bc8   0x2b0  stm32f1xx_hal_dma.o [1]
+  .text              ro code   0x800'4e78     0x2  stm32f1xx_hal_uart.o [1]
+  .text              ro code   0x800'4e7a     0x2  stm32f1xx_hal_uart.o [1]
+  .text              ro code   0x800'4e7c     0x2  stm32f1xx_hal_uart.o [1]
+  .text              ro code   0x800'4e80   0x54e  stm32f1xx_hal_rcc.o [1]
+  .text              ro code   0x800'53d0   0x760  tasks.o [1]
+  .text              ro code   0x800'5b30   0x5d0  queue.o [1]
+  .text              ro code   0x800'6100   0x3ac  stm32f1xx_hal_spi.o [1]
+  .text              ro code   0x800'64ac   0x154  main.o [1]
+  .text              ro code   0x800'6600    0x14  memset.o [4]
+  .text              ro code   0x800'6614   0x130  tim.o [1]
+  .text              ro code   0x800'6744     0x2  stm32f1xx_hal_tim.o [1]
+  .text              ro code   0x800'6746     0x2  stm32f1xx_hal_tim.o [1]
+  .text              ro code   0x800'6748     0x2  stm32f1xx_hal_tim_ex.o [1]
+  .text              ro code   0x800'674a     0x2  stm32f1xx_hal_tim.o [1]
+  .text              ro code   0x800'674c     0x2  stm32f1xx_hal_tim_ex.o [1]
+  .text              ro code   0x800'674e     0x2  stm32f1xx_hal_tim.o [1]
+  .text              ro code   0x800'6750    0x1e  U64Shr.o [4]
+  .text              ro code   0x800'6770   0x3a4  usart3.o [1]
+  .text              ro code   0x800'6b14   0x148  usart1.o [1]
+  .text              ro code   0x800'6c5c    0x98  stm32f1xx_hal_cortex.o [1]
+  .text              ro code   0x800'6cf4    0x90  stm32f1xx_hal_timebase_tim.o [1]
+  .text              ro code   0x800'6d84   0x1c0  heap_4.o [1]
+  .text              ro code   0x800'6f44    0x3a  ABImemset48.o [4]
+  .text              ro code   0x800'6f7e    0x92  list.o [1]
+  .text              ro code   0x800'7010   0x1b0  port.o [1]
+  .text              ro code   0x800'71c0    0xa4  freertos.o [1]
+  .text              ro code   0x800'7264     0x2  freertos.o [1]
+  .text              ro code   0x800'7266     0x4  freertos.o [1]
+  .text              ro code   0x800'726c    0x24  stm32f1xx_hal.o [1]
+  .text              ro code   0x800'7290   0x12e  gpio.o [1]
+  .text              ro code   0x800'73c0    0x30  dma.o [1]
+  .text              ro code   0x800'73f0    0x10  stm32f1xx_hal.o [1]
+  .text              ro code   0x800'7400    0x12  ABImemset_small.o [4]
+  .text              ro code   0x800'7414    0x64  stm32f1xx_hal_tim_ex.o [1]
+  .text              ro code   0x800'7478    0x48  FltToDbl.o [3]
+  CODE               ro code   0x800'74c0    0x88  portasm.o [1]
+  .text              ro code   0x800'7548    0x4c  stm32f1xx_hal_msp.o [1]
+  .rodata            const     0x800'7594   0x388  bsp_41949.o [1]
+  .rodata            const     0x800'791c   0x388  bsp_41949.o [1]
+  .rodata            const     0x800'7ca4   0x120  lens_ctl.o [1]
+  .rodata            const     0x800'7dc4   0x11c  lens_ctl.o [1]
+  .rodata            const     0x800'7ee0   0x11c  lens_ctl.o [1]
+  .rodata            const     0x800'7ffc    0xa8  usart3.o [1]
+  .text              ro code   0x800'80a4    0x78  lz77_init_single.o [4]
+  .text              ro code   0x800'811c    0x5c  stm32f1xx_it.o [1]
+  .text              ro code   0x800'8178    0x28  data_init.o [4]
+  .iar.init_table    const     0x800'81a0    0x20  - Linker created -
+  .text              ro code   0x800'81c0    0x1e  cmain.o [4]
+  .text              ro code   0x800'81de     0x4  low_level_init.o [2]
+  .text              ro code   0x800'81e2     0x4  exit.o [2]
+  .text              ro code   0x800'81e8     0xa  cexit.o [4]
+  .text              ro code   0x800'81f2    0x16  xprout.o [2]
+  .text              ro code   0x800'8208     0xc  putchar.o [2]
+  .text              ro code   0x800'8214    0x14  system_stm32f1xx.o [1]
+  .rodata            const     0x800'8228    0x10  freertos.o [1]
+  .text              ro code   0x800'8238    0x10  startup_stm32f103xb.o [1]
+  .rodata            const     0x800'8248     0xc  freertos.o [1]
+  .text              ro code   0x800'8254     0xc  cstartup_M.o [4]
+  .rodata            const     0x800'8260     0x8  system_stm32f1xx.o [1]
+  .rodata            const     0x800'8268     0x8  xprintffull_nomb.o [2]
+  .text              ro code   0x800'8270     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'8274     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'8278     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'827c     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'8280     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'8284     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'8288     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'828c     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'8290     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'8294     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'8298     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'829c     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82a0     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82a4     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82a8     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82ac     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82b0     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82b4     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82b8     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82bc     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82c0     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82c4     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82c8     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82cc     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82d0     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82d4     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82d8     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82dc     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82e0     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82e4     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82e8     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82ec     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82f0     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82f4     0x4  startup_stm32f103xb.o [1]
+  .text              ro code   0x800'82f8     0x4  startup_stm32f103xb.o [1]
+  .rodata            const     0x800'82fc     0x0  zero_init3.o [4]
+  .rodata            const     0x800'82fc     0x0  lz77_init_single.o [4]
+  Initializer bytes  const     0x800'82fc   0x602  <for P2-1>
+                             - 0x800'88fe  0x8812
+
+"P2", part 1 of 3:                          0x930
+  P2-1                        0x2000'0000   0x930  <Init block>
+    .data            inited   0x2000'0000    0x80  bsp_41949.o [1]
+    .data            inited   0x2000'0080    0x1c  bsp_41949.o [1]
+    .data            inited   0x2000'009c    0x80  bsp_41949.o [1]
+    .data            inited   0x2000'011c    0x54  bsp_41949.o [1]
+    .data            inited   0x2000'0170    0x18  bsp_41949.o [1]
+    .data            inited   0x2000'0188   0x70c  bsp_41949.o [1]
+    .data            inited   0x2000'0894     0xc  port.o [1]
+    .data            inited   0x2000'08a0     0xc  stm32f1xx_hal.o [1]
+    .data            inited   0x2000'08ac     0x4  system_stm32f1xx.o [1]
+    .data            inited   0x2000'08b0    0x38  xlocale_c.o [2]
+    .data            inited   0x2000'08e8    0x48  xfiles.o [2]
+                            - 0x2000'0930   0x930
+
+"P2", part 2 of 3:                         0x39a8
+  .bss               zero     0x2000'0930  0x2820  heap_4.o [1]
+  .bss               zero     0x2000'3150   0x388  bsp_41949.o [1]
+  .bss               zero     0x2000'34d8   0x388  bsp_41949.o [1]
+  .bss               zero     0x2000'3860   0x260  freertos.o [1]
+  .bss               zero     0x2000'3ac0   0x100  usart1.o [1]
+  .bss               zero     0x2000'3bc0   0x100  usart3.o [1]
+  .bss               zero     0x2000'3cc0    0xb0  usart1.o [1]
+  .bss               zero     0x2000'3d70    0xa0  tasks.o [1]
+  .bss               zero     0x2000'3e10    0x8c  tasks.o [1]
+  .bss               zero     0x2000'3e9c    0x88  usart.o [1]
+  .bss               zero     0x2000'3f24    0x58  spi.o [1]
+  .bss               zero     0x2000'3f7c    0x50  usart3.o [1]
+  .bss               zero     0x2000'3fcc    0x50  xfiles.o [2]
+  .bss               zero     0x2000'401c    0x48  stm32f1xx_hal_timebase_tim.o [1]
+  .bss               zero     0x2000'4064    0x48  tim.o [1]
+  .bss               zero     0x2000'40ac    0x48  tim.o [1]
+  .bss               zero     0x2000'40f4    0x48  tim.o [1]
+  .bss               zero     0x2000'413c    0x48  usart.o [1]
+  .bss               zero     0x2000'4184    0x48  usart.o [1]
+  .bss               zero     0x2000'41cc    0x48  usart.o [1]
+  .bss               zero     0x2000'4214    0x28  lens_ctl.o [1]
+  .bss               zero     0x2000'423c    0x24  lens_ctl.o [1]
+  .bss               zero     0x2000'4260    0x24  lens_ctl.o [1]
+  .bss               zero     0x2000'4284     0x4  lens_ctl.o [1]
+  .bss               zero     0x2000'4288    0x20  stm32f1xx_hal_flash.o [1]
+  .bss               zero     0x2000'42a8    0x10  usart3.o [1]
+  .bss               zero     0x2000'42b8     0x8  freertos.o [1]
+  .bss               zero     0x2000'42c0     0x8  lens_ctl.o [1]
+  .bss               zero     0x2000'42c8     0x4  lens_ctl.o [1]
+  .bss               zero     0x2000'42cc     0x4  xfail_s.o [2]
+  .bss               zero     0x2000'42d0     0x3  lens_ctl.o [1]
+  .bss               zero     0x2000'42d3     0x1  lens_ctl.o [1]
+  .bss               zero     0x2000'42d4     0x2  usart1.o [1]
+  .bss               zero     0x2000'42d6     0x1  lens_ctl.o [1]
+  .bss               zero     0x2000'42d7     0x1  lens_ctl.o [1]
+                            - 0x2000'42d8  0x39a8
+
+"P2", part 3 of 3:                          0x400
+  CSTACK                      0x2000'42d8   0x400  <Block>
+    CSTACK           uninit   0x2000'42d8   0x400  <Block tail>
+                            - 0x2000'46d8   0x400
+
+Unused ranges:
+
+         From           To      Size
+         ----           --      ----
+   0x800'88fe   0x801'ffff  0x1'7702
+  0x2000'46d8  0x2000'4fff     0x928
+
+
+*******************************************************************************
+*** INIT TABLE
+***
+
+          Address      Size
+          -------      ----
+Zero (__iar_zero_init3)
+    1 destination range, total size 0x39a8:
+          0x2000'0930  0x39a8
+
+Copy/lz77 (__iar_lz77_init_single3)
+    1 source range, total size 0x602 (65% of destination):
+           0x800'82fc   0x602
+    1 destination range, total size 0x930:
+          0x2000'0000   0x930
+
+
+
+*******************************************************************************
+*** MODULE SUMMARY
+***
+
+    Module                        ro code  ro data  rw data
+    ------                        -------  -------  -------
+command line/config:
+    -------------------------------------------------------
+    Total:
+
+C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj: [1]
+    bsp_41949.o                     2'564    3'243    4'004
+    bsp_delay.o                        80
+    cmsis_os.o                        412
+    dma.o                              48
+    flash.o                           184
+    freertos.o                        170       28      616
+    gpio.o                            302
+    heap_4.o                          448            10'272
+    lens_ctl.o                      3'100      856      134
+    list.o                            146
+    main.o                            340
+    port.o                            432        8       12
+    portasm.o                         136
+    queue.o                         1'488
+    spi.o                             280                88
+    startup_stm32f103xb.o             392
+    stm32f1xx_hal.o                   104        8       12
+    stm32f1xx_hal_cortex.o            152
+    stm32f1xx_hal_dma.o               688
+    stm32f1xx_hal_flash.o             364                32
+    stm32f1xx_hal_flash_ex.o          212
+    stm32f1xx_hal_gpio.o              456
+    stm32f1xx_hal_msp.o                76
+    stm32f1xx_hal_rcc.o             1'358
+    stm32f1xx_hal_spi.o               940
+    stm32f1xx_hal_tim.o               972
+    stm32f1xx_hal_tim_ex.o            104
+    stm32f1xx_hal_timebase_tim.o      144                72
+    stm32f1xx_hal_uart.o            1'674
+    stm32f1xx_it.o                     92
+    system_stm32f1xx.o                 20       11        4
+    tasks.o                         1'888               300
+    tim.o                             304               216
+    usart.o                           584               352
+    usart1.o                          328               434
+    usart3.o                          932      168      352
+    -------------------------------------------------------
+    Total:                         21'914    4'322   16'900
+
+dl7M_tlf.a: [2]
+    abort.o                             6
+    exit.o                              4
+    low_level_init.o                    4
+    printf.o                           40
+    putchar.o                          12
+    xfail_s.o                          64                 4
+    xfiles.o                                    48      152
+    xlocale_c.o                         8       39       56
+    xprintffull_nomb.o              4'038        8
+    xprout.o                           22
+    -------------------------------------------------------
+    Total:                          4'198       95      212
+
+m7M_tl.a: [3]
+    DblAdd.o                          362
+    DblCmpGe.o                         46
+    DblCmpLe.o                         46
+    DblDiv.o                          582
+    DblMul.o                          418
+    DblSub.o                          226
+    DblToS32.o                         58
+    DblToU32.o                         40
+    FltAdd.o                          226
+    FltCmpGe.o                         36
+    FltCmpLe.o                         36
+    FltDiv.o                          252
+    FltMul.o                          216
+    FltSub.o                          128
+    FltToDbl.o                         72
+    FltToS32.o                         42
+    S32ToDbl.o                         34
+    S32ToFlt.o                         36
+    U32ToDbl.o                         26
+    U32ToFlt.o                         28
+    frexp.o                           112
+    ldexp.o                           314
+    -------------------------------------------------------
+    Total:                          3'336
+
+rt7M_tl.a: [4]
+    ABImemcpy_small.o                  24
+    ABImemset48.o                      58
+    ABImemset_small.o                  18
+    I64DivMod.o                       560
+    I64DivZer.o                         2
+    U64Shr.o                           30
+    cexit.o                            10
+    cmain.o                            30
+    cstartup_M.o                       12
+    data_init.o                        40
+    lz77_init_single.o                120
+    memchr.o                           88
+    memset.o                           20
+    strchr.o                           22
+    strlen_small.o                     20
+    zero_init3.o                       58
+    -------------------------------------------------------
+    Total:                          1'112
+
+shb_l.a: [5]
+    exit.o                             20
+    -------------------------------------------------------
+    Total:                             20
+
+    Gaps                               41
+    Linker created                              32    1'024
+-----------------------------------------------------------
+    Grand Total:                   30'621    4'449   18'136
+
+
+*******************************************************************************
+*** ENTRY LIST
+***
+
+Entry                       Address    Size  Type      Object
+-----                       -------    ----  ----      ------
+.iar.init_table$$Base    0x800'81a0           --   Gb  - Linker created -
+.iar.init_table$$Limit   0x800'81c0           --   Gb  - Linker created -
+?main                    0x800'81c1          Code  Gb  cmain.o [4]
+AHBPrescTable            0x800'8218    0x10  Data  Gb  system_stm32f1xx.o [1]
+APBPrescTable            0x800'8260     0x8  Data  Gb  system_stm32f1xx.o [1]
+A_INTCTA                0x2000'002c    0x54  Data  Gb  bsp_41949.o [1]
+A_PSUM                  0x2000'0084    0x18  Data  Gb  bsp_41949.o [1]
+A_remain_step           0x2000'00a8     0x2  Data  Gb  bsp_41949.o [1]
+B_INTCTB                0x2000'00b0    0x54  Data  Gb  bsp_41949.o [1]
+B_PSUM                  0x2000'0000    0x18  Data  Gb  bsp_41949.o [1]
+B_remain_step           0x2000'00aa     0x2  Data  Gb  bsp_41949.o [1]
+BusFault_Handler         0x800'8123     0x2  Code  Gb  stm32f1xx_it.o [1]
+CSTACK$$Base            0x2000'42d8           --   Gb  - Linker created -
+CSTACK$$Limit           0x2000'46d8           --   Gb  - Linker created -
+DMA1_Channel7_IRQHandler
+                         0x800'8129     0x6  Code  Gb  stm32f1xx_it.o [1]
+DWT_Init                 0x800'3df5    0x20  Code  Gb  bsp_delay.o [1]
+D_INTCTD                0x2000'011c    0x54  Data  Gb  bsp_41949.o [1]
+D_PSUM                  0x2000'0170    0x18  Data  Gb  bsp_41949.o [1]
+D_remain_step           0x2000'00ac     0x2  Data  Gb  bsp_41949.o [1]
+DebugMon_Handler         0x800'8127     0x2  Code  Gb  stm32f1xx_it.o [1]
+Error_Handler            0x800'65fd     0x4  Code  Gb  main.o [1]
+FLASH_MassErase          0x800'4935    0x1a  Code  Lc  stm32f1xx_hal_flash_ex.o [1]
+FLASH_PageErase          0x800'494f    0x1c  Code  Gb  stm32f1xx_hal_flash_ex.o [1]
+FLASH_Program_HalfWord   0x800'47db    0x16  Code  Lc  stm32f1xx_hal_flash.o [1]
+FLASH_SetErrorCode       0x800'4841    0x44  Code  Lc  stm32f1xx_hal_flash.o [1]
+FLASH_WaitForLastOperation
+                         0x800'47f1    0x50  Code  Gb  stm32f1xx_hal_flash.o [1]
+Focus_PI_high_block_check
+                         0x800'1d21    0x10  Code  Gb  lens_ctl.o [1]
+Focus_PI_low_block_check
+                         0x800'1d0d    0x14  Code  Gb  lens_ctl.o [1]
+HAL_DMA_Abort            0x800'4c23    0x4a  Code  Gb  stm32f1xx_hal_dma.o [1]
+HAL_DMA_Abort_IT         0x800'4c6d    0x94  Code  Gb  stm32f1xx_hal_dma.o [1]
+HAL_DMA_IRQHandler       0x800'4d0d   0x144  Code  Gb  stm32f1xx_hal_dma.o [1]
+HAL_DMA_Init             0x800'4bc9    0x5a  Code  Gb  stm32f1xx_hal_dma.o [1]
+HAL_Delay                0x800'3e45    0x28  Code  Wk  stm32f1xx_hal.o [1]
+HAL_FLASHEx_Erase        0x800'48a1    0x94  Code  Gb  stm32f1xx_hal_flash_ex.o [1]
+HAL_FLASH_Lock           0x800'47cb     0xa  Code  Gb  stm32f1xx_hal_flash.o [1]
+HAL_FLASH_Program        0x800'4735    0x76  Code  Gb  stm32f1xx_hal_flash.o [1]
+HAL_FLASH_Unlock         0x800'47ab    0x20  Code  Gb  stm32f1xx_hal_flash.o [1]
+HAL_GPIO_Init            0x800'2929   0x180  Code  Gb  stm32f1xx_hal_gpio.o [1]
+HAL_GPIO_ReadPin         0x800'2aa9     0xc  Code  Gb  stm32f1xx_hal_gpio.o [1]
+HAL_GPIO_WritePin        0x800'2ab5     0x8  Code  Gb  stm32f1xx_hal_gpio.o [1]
+HAL_GetTick              0x800'4bbd     0xc  Code  Wk  stm32f1xx_hal.o [1]
+HAL_IncTick              0x800'73f1    0x10  Code  Wk  stm32f1xx_hal.o [1]
+HAL_Init                 0x800'726d    0x20  Code  Gb  stm32f1xx_hal.o [1]
+HAL_InitTick             0x800'6cf5    0x7a  Code  Gb  stm32f1xx_hal_timebase_tim.o [1]
+HAL_MspInit              0x800'7549    0x4c  Code  Gb  stm32f1xx_hal_msp.o [1]
+HAL_NVIC_EnableIRQ       0x800'6ccb    0x16  Code  Gb  stm32f1xx_hal_cortex.o [1]
+HAL_NVIC_SetPriority     0x800'6c91    0x3a  Code  Gb  stm32f1xx_hal_cortex.o [1]
+HAL_NVIC_SetPriorityGrouping
+                         0x800'6c77    0x1a  Code  Gb  stm32f1xx_hal_cortex.o [1]
+HAL_RCC_ClockConfig      0x800'5195    0xf4  Code  Gb  stm32f1xx_hal_rcc.o [1]
+HAL_RCC_GetClockConfig   0x800'534f    0x36  Code  Gb  stm32f1xx_hal_rcc.o [1]
+HAL_RCC_GetPCLK1Freq     0x800'532b    0x10  Code  Gb  stm32f1xx_hal_rcc.o [1]
+HAL_RCC_GetPCLK2Freq     0x800'533b     0xe  Code  Gb  stm32f1xx_hal_rcc.o [1]
+HAL_RCC_GetSysClockFreq
+                         0x800'52e9    0x42  Code  Gb  stm32f1xx_hal_rcc.o [1]
+HAL_RCC_GetSysClockFreq::aPLLMULFactorTable
+                         0x800'53bc    0x10  Data  Lc  stm32f1xx_hal_rcc.o [1]
+HAL_RCC_GetSysClockFreq::aPredivFactorTable
+                         0x800'53cc     0x2  Data  Lc  stm32f1xx_hal_rcc.o [1]
+HAL_RCC_MCOConfig        0x800'529d    0x4c  Code  Gb  stm32f1xx_hal_rcc.o [1]
+HAL_RCC_OscConfig        0x800'4e81   0x30c  Code  Gb  stm32f1xx_hal_rcc.o [1]
+HAL_SPI_Init             0x800'6101    0xaa  Code  Gb  stm32f1xx_hal_spi.o [1]
+HAL_SPI_MspInit          0x800'3f05    0x6a  Code  Gb  spi.o [1]
+HAL_SPI_TransmitReceive
+                         0x800'61b3   0x1de  Code  Gb  stm32f1xx_hal_spi.o [1]
+HAL_TIMEx_BreakCallback
+                         0x800'6749     0x2  Code  Wk  stm32f1xx_hal_tim_ex.o [1]
+HAL_TIMEx_CommutCallback
+                         0x800'674d     0x2  Code  Wk  stm32f1xx_hal_tim_ex.o [1]
+HAL_TIMEx_MasterConfigSynchronization
+                         0x800'7415    0x56  Code  Gb  stm32f1xx_hal_tim_ex.o [1]
+HAL_TIM_Base_Init        0x800'3f85    0x1a  Code  Gb  stm32f1xx_hal_tim.o [1]
+HAL_TIM_Base_MspInit     0x800'66ad    0x80  Code  Gb  tim.o [1]
+HAL_TIM_Base_Start_IT    0x800'3f9f    0x5c  Code  Gb  stm32f1xx_hal_tim.o [1]
+HAL_TIM_Base_Stop_IT     0x800'3ffb    0x1e  Code  Gb  stm32f1xx_hal_tim.o [1]
+HAL_TIM_ConfigClockSource
+                         0x800'4199    0xaa  Code  Gb  stm32f1xx_hal_tim.o [1]
+HAL_TIM_IRQHandler       0x800'4069   0x12a  Code  Gb  stm32f1xx_hal_tim.o [1]
+HAL_TIM_PeriodElapsedCallback
+                         0x800'6563    0x76  Code  Gb  main.o [1]
+HAL_UART_IRQHandler      0x800'3735   0x276  Code  Gb  stm32f1xx_hal_uart.o [1]
+HAL_UART_Init            0x800'35d5    0x1e  Code  Gb  stm32f1xx_hal_uart.o [1]
+HAL_UART_MspInit         0x800'49f3   0x170  Code  Gb  usart.o [1]
+HAL_UART_Receive_IT      0x800'36f3    0x26  Code  Gb  stm32f1xx_hal_uart.o [1]
+HAL_UART_RxCpltCallback
+                         0x800'4975    0x18  Code  Gb  usart.o [1]
+HAL_UART_Transmit        0x800'364f    0x9c  Code  Gb  stm32f1xx_hal_uart.o [1]
+HardFault_Handler        0x800'811f     0x2  Code  Gb  stm32f1xx_it.o [1]
+Interp_Compensate        0x800'3261    0xa6  Code  Lc  bsp_41949.o [1]
+Iris_PI_high_block_check
+                         0x800'1d43    0x12  Code  Gb  lens_ctl.o [1]
+Iris_PI_low_block_check
+                         0x800'1d31    0x12  Code  Gb  lens_ctl.o [1]
+LensControlTask          0x800'720d    0x16  Code  Gb  freertos.o [1]
+Lens_Control             0x800'2079    0xa6  Code  Gb  lens_ctl.o [1]
+Lens_ControlHandle      0x2000'42bc     0x4  Data  Gb  freertos.o [1]
+Lens_Control{10}::last_start_step_Acount
+                        0x2000'42d0     0x1  Data  Lc  lens_ctl.o [1]
+Lens_Control{10}::last_start_step_Bcount
+                        0x2000'42d1     0x1  Data  Lc  lens_ctl.o [1]
+Lens_Control{10}::last_start_step_Dcount
+                        0x2000'42d2     0x1  Data  Lc  lens_ctl.o [1]
+Lens_Ctrl_Init           0x800'1d81   0x126  Code  Gb  lens_ctl.o [1]
+Lens_Focus_Calibration   0x800'22a1    0xa8  Code  Gb  lens_ctl.o [1]
+Lens_Focus_Durability    0x800'2179   0x10c  Code  Gb  lens_ctl.o [1]
+Lens_Focus_Durability::step_count_flag
+                        0x2000'4285     0x1  Data  Lc  lens_ctl.o [1]
+Lens_Focus_Durability_Test_End
+                         0x800'2153    0x26  Code  Gb  lens_ctl.o [1]
+Lens_IrisZoom_Simple_Aging_Run::iris_stopped
+                        0x2000'42c3     0x1  Data  Lc  lens_ctl.o [1]
+Lens_IrisZoom_Simple_Aging_Run::state
+                        0x2000'42c2     0x1  Data  Lc  lens_ctl.o [1]
+Lens_IrisZoom_Simple_Aging_Run::zoom_stopped
+                        0x2000'42c4     0x1  Data  Lc  lens_ctl.o [1]
+Lens_Iris_Calibration    0x800'24a5    0x98  Code  Gb  lens_ctl.o [1]
+Lens_Iris_Durability     0x800'23c9    0xd0  Code  Gb  lens_ctl.o [1]
+Lens_Iris_Durability::step_count_flag
+                        0x2000'42c1     0x1  Data  Lc  lens_ctl.o [1]
+Lens_Iris_Durability_Test_End
+                         0x800'2351    0x24  Code  Gb  lens_ctl.o [1]
+Lens_Linkage_Action      0x800'341d    0x92  Code  Gb  bsp_41949.o [1]
+Lens_Linkage_Move_To     0x800'3307    0x2e  Code  Gb  bsp_41949.o [1]
+Lens_Linkage_Move_To_Focal
+                         0x800'3335    0xda  Code  Gb  bsp_41949.o [1]
+Lens_Linkage_Stop        0x800'3415     0x8  Code  Gb  bsp_41949.o [1]
+Lens_Manual_Focus_move   0x800'211f    0x34  Code  Gb  lens_ctl.o [1]
+Lens_Manual_Iris_move    0x800'2387    0x38  Code  Gb  lens_ctl.o [1]
+Lens_Manual_Zoom_move    0x800'2565    0x34  Code  Gb  lens_ctl.o [1]
+Lens_Zoom_Calibration    0x800'26d5    0x90  Code  Gb  lens_ctl.o [1]
+Lens_Zoom_Durability     0x800'25bd    0xd0  Code  Gb  lens_ctl.o [1]
+Lens_Zoom_Durability::step_count_flag
+                        0x2000'42c9     0x1  Data  Lc  lens_ctl.o [1]
+Lens_Zoom_Durability_Test_End
+                         0x800'2599    0x24  Code  Gb  lens_ctl.o [1]
+MS41949_Init             0x800'2ce3    0x5e  Code  Gb  bsp_41949.o [1]
+MS41949_Int1             0x800'2c6d    0x76  Code  Gb  bsp_41949.o [1]
+MS41949_Rest             0x800'2c39    0x34  Code  Gb  bsp_41949.o [1]
+MS41949_Run              0x800'2ded    0x38  Code  Gb  bsp_41949.o [1]
+MS_Cal_Motor_A_Stop_Step
+                         0x800'2e87    0x56  Code  Gb  bsp_41949.o [1]
+MS_Cal_Motor_B_Stop_Step
+                         0x800'2fe9    0x28  Code  Gb  bsp_41949.o [1]
+MS_Cal_Motor_D_Stop_Step
+                         0x800'3111    0x2a  Code  Gb  bsp_41949.o [1]
+MS_Jog_Step_Move         0x800'3205    0x5c  Code  Gb  bsp_41949.o [1]
+MS_Set_A_Run_Register    0x800'2e25    0x28  Code  Gb  bsp_41949.o [1]
+MS_Set_A_Stop            0x800'2e55    0x32  Code  Gb  bsp_41949.o [1]
+MS_Set_B_Run_Register    0x800'2f6f    0x28  Code  Gb  bsp_41949.o [1]
+MS_Set_B_Stop            0x800'2fb7    0x32  Code  Gb  bsp_41949.o [1]
+MS_Set_D_Run_Register    0x800'30af    0x28  Code  Gb  bsp_41949.o [1]
+MS_Set_D_Stop            0x800'30df    0x32  Code  Gb  bsp_41949.o [1]
+MS_Set_Max_Speed         0x800'2d6d    0x4a  Code  Gb  bsp_41949.o [1]
+MS_Set_Remain_Step       0x800'2db7    0x36  Code  Gb  bsp_41949.o [1]
+MS_Set_Target_Dir        0x800'2d41    0x2c  Code  Gb  bsp_41949.o [1]
+MS_Update_Lens_A_Ctrl    0x800'2edd    0x92  Code  Gb  bsp_41949.o [1]
+MS_Update_Lens_B_Ctrl    0x800'3017    0x8c  Code  Gb  bsp_41949.o [1]
+MS_Update_Lens_D_Ctrl    0x800'316d    0x98  Code  Gb  bsp_41949.o [1]
+MX_DMA_Init              0x800'73c1    0x30  Code  Gb  dma.o [1]
+MX_FREERTOS_Init         0x800'71d1    0x34  Code  Gb  freertos.o [1]
+MX_GPIO_Init             0x800'7291   0x106  Code  Gb  gpio.o [1]
+MX_SPI1_Init             0x800'3ec3    0x42  Code  Gb  spi.o [1]
+MX_TIM2_Init             0x800'6615    0x14  Code  Gb  tim.o [1]
+MX_TIM3_Init             0x800'6629    0x10  Code  Gb  tim.o [1]
+MX_TIM4_Init             0x800'669b    0x12  Code  Gb  tim.o [1]
+MX_USART1_UART_Init      0x800'499f    0x10  Code  Gb  usart.o [1]
+MX_USART2_UART_Init      0x800'49af    0x10  Code  Gb  usart.o [1]
+MX_USART3_UART_Init      0x800'49e3    0x10  Code  Gb  usart.o [1]
+MemManage_Handler        0x800'8121     0x2  Code  Gb  stm32f1xx_it.o [1]
+NMI_Handler              0x800'811d     0x2  Code  Gb  stm32f1xx_it.o [1]
+PendSV_Handler           0x800'74c1          Code  Gb  portasm.o [1]
+ReadShortDataFromFlash   0x800'34f5    0x1e  Code  Gb  flash.o [1]
+Region$$Table$$Base      0x800'81a0           --   Gb  - Linker created -
+Region$$Table$$Limit     0x800'81c0           --   Gb  - Linker created -
+SPI_EndRxTxTransaction   0x800'6471    0x2c  Code  Lc  stm32f1xx_hal_spi.o [1]
+SPI_SendByte             0x800'3e6d    0x20  Code  Gb  spi.o [1]
+SPI_WaitFlagStateUntilTimeout
+                         0x800'63bd    0xb4  Code  Lc  stm32f1xx_hal_spi.o [1]
+SVC_Handler              0x800'7507          Code  Gb  portasm.o [1]
+Spi_Write                0x800'3e8d    0x2c  Code  Gb  spi.o [1]
+StartUsart3FrameTask     0x800'7223     0x8  Code  Gb  freertos.o [1]
+SysTick_Handler          0x800'7129    0x1c  Code  Gb  port.o [1]
+SystemClock_Config       0x800'64f1    0x72  Code  Gb  main.o [1]
+SystemCoreClock         0x2000'08ac     0x4  Data  Gb  system_stm32f1xx.o [1]
+SystemInit               0x800'8215     0x2  Code  Gb  system_stm32f1xx.o [1]
+TIM1_UP_IRQHandler       0x800'812f     0x6  Code  Gb  stm32f1xx_it.o [1]
+TIM2_IRQHandler          0x800'8135     0x6  Code  Gb  stm32f1xx_it.o [1]
+TIM3_IRQHandler          0x800'813b     0x6  Code  Gb  stm32f1xx_it.o [1]
+TIM4_IRQHandler          0x800'8141     0x6  Code  Gb  stm32f1xx_it.o [1]
+TIM_Base_SetConfig       0x800'425d    0x6c  Code  Gb  stm32f1xx_hal_tim.o [1]
+TIM_ETR_SetConfig        0x800'432f    0x14  Code  Gb  stm32f1xx_hal_tim.o [1]
+TIM_ITRx_SetConfig       0x800'431f    0x10  Code  Lc  stm32f1xx_hal_tim.o [1]
+TIM_TI1_ConfigInputStage
+                         0x800'42dd    0x1e  Code  Lc  stm32f1xx_hal_tim.o [1]
+TIM_TI2_ConfigInputStage
+                         0x800'42fb    0x24  Code  Lc  stm32f1xx_hal_tim.o [1]
+UART_DMAAbortOnError     0x800'3b01     0xc  Code  Lc  stm32f1xx_hal_uart.o [1]
+UART_EndRxTransfer       0x800'3ac7    0x36  Code  Lc  stm32f1xx_hal_uart.o [1]
+UART_Receive_IT          0x800'3b0d    0xb2  Code  Lc  stm32f1xx_hal_uart.o [1]
+UART_SetConfig           0x800'3bdb    0x74  Code  Lc  stm32f1xx_hal_uart.o [1]
+UART_Start_Receive_IT    0x800'3a69    0x30  Code  Gb  stm32f1xx_hal_uart.o [1]
+UART_WaitOnFlagUntilTimeout
+                         0x800'39f3    0x76  Code  Lc  stm32f1xx_hal_uart.o [1]
+USART1_IRQHandler        0x800'8147     0x6  Code  Gb  stm32f1xx_it.o [1]
+USART1_Parser_Init       0x800'6b15     0xa  Code  Gb  usart1.o [1]
+USART1_ProcessRxData     0x800'6b4b    0xdc  Code  Gb  usart1.o [1]
+USART1_RxCpltCallback    0x800'6b1f    0x24  Code  Gb  usart1.o [1]
+USART2_IRQHandler        0x800'814d     0x6  Code  Gb  stm32f1xx_it.o [1]
+USART3_ExecuteCommand    0x800'68a9   0x1f0  Code  Gb  usart3.o [1]
+USART3_IRQHandler        0x800'8153     0x6  Code  Gb  stm32f1xx_it.o [1]
+USART3_Parser_Init       0x800'6771    0x22  Code  Gb  usart3.o [1]
+USART3_ProcessRxData     0x800'67f5    0xa6  Code  Gb  usart3.o [1]
+USART3_RxCpltCallback    0x800'67c7    0x28  Code  Gb  usart3.o [1]
+USART3_TaskLoop          0x800'6793    0x34  Code  Gb  usart3.o [1]
+UsageFault_Handler       0x800'8125     0x2  Code  Gb  stm32f1xx_it.o [1]
+VFA_IRQ                  0x800'2b19    0x5e  Code  Gb  bsp_41949.o [1]
+VFB_IRQ                  0x800'2b77    0x5e  Code  Gb  bsp_41949.o [1]
+VFD_IRQ                  0x800'2bd5    0x64  Code  Gb  bsp_41949.o [1]
+VF_A                     0x800'2b03     0x6  Code  Gb  bsp_41949.o [1]
+VF_B                     0x800'2b09     0x4  Code  Gb  bsp_41949.o [1]
+VF_D                     0x800'2b13     0x6  Code  Gb  bsp_41949.o [1]
+VF_Pulse                 0x800'2af1    0x12  Code  Lc  bsp_41949.o [1]
+WriteShortDataToFlash    0x800'3513    0x52  Code  Gb  flash.o [1]
+WriteWordDataToFlash     0x800'3565    0x3a  Code  Gb  flash.o [1]
+Zoom_PI_high_block_check
+                         0x800'1d6f    0x12  Code  Gb  lens_ctl.o [1]
+Zoom_PI_low_block_check
+                         0x800'1d5d    0x12  Code  Gb  lens_ctl.o [1]
+_LitobFullNoMb           0x800'0ead   0x10a  Code  Lc  xprintffull_nomb.o [2]
+_Locale_lconv           0x2000'08b0    0x38  Data  Lc  xlocale_c.o [2]
+_PrintfFullNoMb          0x800'00ed   0xd9c  Code  Gb  xprintffull_nomb.o [2]
+_Prout                   0x800'81f3    0x16  Code  Gb  xprout.o [2]
+_PutcharFullNoMb         0x800'101d    0x20  Code  Lc  xprintffull_nomb.o [2]
+_PutcharsFullNoMb        0x800'103d    0x2e  Code  Lc  xprintffull_nomb.o [2]
+__NVIC_SetPriority       0x800'6c5d    0x1a  Code  Lc  stm32f1xx_hal_cortex.o [1]
+__aeabi_cdcmple          0x800'1239          Code  Gb  DblCmpLe.o [3]
+__aeabi_cdrcmple         0x800'1269          Code  Gb  DblCmpGe.o [3]
+__aeabi_cfcmple          0x800'436d          Code  Gb  FltCmpLe.o [3]
+__aeabi_cfrcmple         0x800'4349          Code  Gb  FltCmpGe.o [3]
+__aeabi_d2iz             0x800'13d5          Code  Gb  DblToS32.o [3]
+__aeabi_d2uiz            0x800'1761          Code  Gb  DblToU32.o [3]
+__aeabi_ddiv             0x800'1519          Code  Gb  DblDiv.o [3]
+__aeabi_dmul             0x800'17a5          Code  Gb  DblMul.o [3]
+__aeabi_dsub             0x800'1435          Code  Gb  DblSub.o [3]
+__aeabi_f2d              0x800'7479          Code  Gb  FltToDbl.o [3]
+__aeabi_f2iz             0x800'4709          Code  Gb  FltToS32.o [3]
+__aeabi_fadd             0x800'4625          Code  Gb  FltAdd.o [3]
+__aeabi_fdiv             0x800'442d          Code  Gb  FltDiv.o [3]
+__aeabi_fmul             0x800'454d          Code  Gb  FltMul.o [3]
+__aeabi_fsub             0x800'43ad          Code  Gb  FltSub.o [3]
+__aeabi_i2d              0x800'1411          Code  Gb  S32ToDbl.o [3]
+__aeabi_i2f              0x800'4529          Code  Gb  S32ToFlt.o [3]
+__aeabi_ldiv0            0x800'1cf5          Code  Gb  I64DivZer.o [4]
+__aeabi_llsr             0x800'6751          Code  Gb  U64Shr.o [4]
+__aeabi_memset4          0x800'6f45          Code  Gb  ABImemset48.o [4]
+__aeabi_memset8          0x800'6f45          Code  Gb  ABImemset48.o [4]
+__aeabi_ui2d             0x800'1789          Code  Gb  U32ToDbl.o [3]
+__aeabi_ui2f             0x800'4391          Code  Gb  U32ToFlt.o [3]
+__aeabi_uldivmod         0x800'1951          Code  Gb  I64DivMod.o [4]
+__cmain                  0x800'81c1          Code  Gb  cmain.o [4]
+__exit                   0x800'1cf9    0x14  Code  Gb  exit.o [5]
+__iar_Fail_s             0x800'1105    0x1c  Code  Gb  xfail_s.o [2]
+__iar_Memchr             0x800'1159          Code  Gb  memchr.o [4]
+__iar_Memset4_word       0x800'6f4d          Code  Gb  ABImemset48.o [4]
+__iar_Memset8_word       0x800'6f4d          Code  Gb  ABImemset48.o [4]
+__iar_Stdout            0x2000'08e8    0x48  Data  Gb  xfiles.o [2]
+__iar_Strchr             0x800'10ed          Code  Gb  strchr.o [4]
+__iar_dadd               0x800'1445          Code  Gb  DblSub.o [3]
+__iar_data_init3         0x800'8179    0x28  Code  Gb  data_init.o [4]
+__iar_dsub               0x800'1b89          Code  Gb  DblAdd.o [3]
+__iar_dsubStart          0x800'1b9b          Code  Gb  DblAdd.o [3]
+__iar_fadd               0x800'43b9          Code  Gb  FltSub.o [3]
+__iar_frexp              0x800'11d5          Code  Gb  frexp.o [3]
+__iar_frexp64            0x800'11c9          Code  Gb  frexp.o [3]
+__iar_frexpl             0x800'11d5          Code  Gb  frexp.o [3]
+__iar_fsub               0x800'4631          Code  Gb  FltAdd.o [3]
+__iar_fsubStart          0x800'4641          Code  Gb  FltAdd.o [3]
+__iar_ldexp64            0x800'1299          Code  Gb  ldexp.o [3]
+__iar_lz77_init_single3
+                         0x800'80a5    0x78  Code  Gb  lz77_init_single.o [4]
+__iar_program_start      0x800'8255          Code  Gb  cstartup_M.o [4]
+__iar_scalbln64          0x800'1299          Code  Gb  ldexp.o [3]
+__iar_scalbn64           0x800'1299          Code  Gb  ldexp.o [3]
+__iar_small_Memcpy       0x800'11b5          Code  Gb  ABImemcpy_small.o [4]
+__iar_small_Memset       0x800'7401          Code  Gb  ABImemset_small.o [4]
+__iar_small_Memset_word
+                         0x800'7401          Code  Gb  ABImemset_small.o [4]
+__iar_small_memcpy       0x800'11b1          Code  Gb  ABImemcpy_small.o [4]
+__iar_small_memcpy4      0x800'11b1          Code  Gb  ABImemcpy_small.o [4]
+__iar_small_memcpy8      0x800'11b1          Code  Gb  ABImemcpy_small.o [4]
+__iar_small_memset       0x800'7401          Code  Gb  ABImemset_small.o [4]
+__iar_small_strlen       0x800'1145          Code  Gb  strlen_small.o [4]
+__iar_zero_init3         0x800'10b3    0x3a  Code  Gb  zero_init3.o [4]
+__low_level_init         0x800'81df     0x4  Code  Gb  low_level_init.o [2]
+__vector_table           0x800'0000          Data  Gb  startup_stm32f103xb.o [1]
+_call_main               0x800'81cd          Code  Gb  cmain.o [4]
+_exit                    0x800'81e9          Code  Gb  cexit.o [4]
+_main                    0x800'81db          Code  Gb  cmain.o [4]
+abort                    0x800'1b81     0x6  Code  Gb  abort.o [2]
+addr09_value            0x2000'0114     0x4  Data  Gb  bsp_41949.o [1]
+addr0A_value            0x2000'0118     0x4  Data  Gb  bsp_41949.o [1]
+addr24_value            0x2000'0104     0x4  Data  Gb  bsp_41949.o [1]
+addr25_value            0x2000'0108     0x4  Data  Gb  bsp_41949.o [1]
+addr29_value            0x2000'010c     0x4  Data  Gb  bsp_41949.o [1]
+addr2A_value            0x2000'0110     0x4  Data  Gb  bsp_41949.o [1]
+configureTimerForRunTimeStats
+                         0x800'7265     0x2  Code  Wk  freertos.o [1]
+delay_us                 0x800'3e15    0x1a  Code  Gb  bsp_delay.o [1]
+exit                     0x800'81e3     0x4  Code  Gb  exit.o [2]
+focal_length            0x2000'0188   0x70c  Data  Gb  bsp_41949.o [1]
+focus_start_timer       0x2000'4284     0x1  Data  Gb  lens_ctl.o [1]
+focus_time_cnt          0x2000'4286     0x2  Data  Gb  lens_ctl.o [1]
+fputc                    0x800'498d    0x12  Code  Gb  usart.o [1]
+frexp                    0x800'11c9          Code  Gb  frexp.o [3]
+frexpl                   0x800'11c9          Code  Gb  frexp.o [3]
+gFocus_info             0x2000'4214    0x28  Data  Gb  lens_ctl.o [1]
+gIris_info              0x2000'423c    0x24  Data  Gb  lens_ctl.o [1]
+gZoom_info              0x2000'4260    0x24  Data  Gb  lens_ctl.o [1]
+g_focus_calibration_state
+                        0x2000'42d3     0x1  Data  Lc  lens_ctl.o [1]
+g_iris_calibration_state
+                        0x2000'42d6     0x1  Data  Lc  lens_ctl.o [1]
+g_zoom_calibration_state
+                        0x2000'42d7     0x1  Data  Lc  lens_ctl.o [1]
+getRunTimeCounterValue   0x800'7267     0x4  Code  Wk  freertos.o [1]
+hdma_usart2_rx          0x2000'3ee0    0x44  Data  Gb  usart.o [1]
+hdma_usart2_tx          0x2000'3e9c    0x44  Data  Gb  usart.o [1]
+hspi1                   0x2000'3f24    0x58  Data  Gb  spi.o [1]
+htim1                   0x2000'401c    0x48  Data  Gb  stm32f1xx_hal_timebase_tim.o [1]
+htim2                   0x2000'4064    0x48  Data  Gb  tim.o [1]
+htim3                   0x2000'40ac    0x48  Data  Gb  tim.o [1]
+htim4                   0x2000'40f4    0x48  Data  Gb  tim.o [1]
+huart1                  0x2000'413c    0x48  Data  Gb  usart.o [1]
+huart2                  0x2000'4184    0x48  Data  Gb  usart.o [1]
+huart3                  0x2000'41cc    0x48  Data  Gb  usart.o [1]
+iris_compensate         0x2000'3150   0x388  Data  Gb  bsp_41949.o [1]
+iris_compensate_base     0x800'7594   0x388  Data  Gb  bsp_41949.o [1]
+iris_start_timer        0x2000'42c0     0x1  Data  Gb  lens_ctl.o [1]
+iris_time_cnt           0x2000'42c6     0x2  Data  Gb  lens_ctl.o [1]
+last_A_psum             0x2000'009f     0x1  Data  Gb  bsp_41949.o [1]
+last_B_psum             0x2000'00a0     0x1  Data  Gb  bsp_41949.o [1]
+last_D_psum             0x2000'00a1     0x1  Data  Gb  bsp_41949.o [1]
+ldexp                    0x800'1299          Code  Gb  ldexp.o [3]
+ldexpl                   0x800'1299          Code  Gb  ldexp.o [3]
+linkage_action_state    0x2000'0018     0x1  Data  Gb  bsp_41949.o [1]
+linkage_cur_index       0x2000'0022     0x2  Data  Gb  bsp_41949.o [1]
+linkage_direction       0x2000'0019     0x1  Data  Gb  bsp_41949.o [1]
+linkage_target_index    0x2000'0024     0x2  Data  Gb  bsp_41949.o [1]
+localeconv               0x800'1949     0x4  Code  Gb  xlocale_c.o [2]
+main                     0x800'64ad    0x44  Code  Gb  main.o [1]
+makeFreeRtosPriority     0x800'3c59     0xc  Code  Lc  cmsis_os.o [1]
+max_speed_level_A       0x2000'001a     0x1  Data  Gb  bsp_41949.o [1]
+max_speed_level_B       0x2000'001b     0x1  Data  Gb  bsp_41949.o [1]
+max_speed_level_D       0x2000'001c     0x1  Data  Gb  bsp_41949.o [1]
+memchr                   0x800'1159          Code  Gb  memchr.o [4]
+memset                   0x800'6601    0x14  Code  Gb  memset.o [4]
+motor_A_running_flg     0x2000'00a5     0x1  Data  Gb  bsp_41949.o [1]
+motor_A_target_dir      0x2000'0081     0x1  Data  Gb  bsp_41949.o [1]
+motor_B_running_flg     0x2000'00a6     0x1  Data  Gb  bsp_41949.o [1]
+motor_B_target_dir      0x2000'001f     0x1  Data  Gb  bsp_41949.o [1]
+motor_D_running_flg     0x2000'00a7     0x1  Data  Gb  bsp_41949.o [1]
+motor_D_target_dir      0x2000'0020     0x1  Data  Gb  bsp_41949.o [1]
+motor_cnt_clean          0x800'1fc3    0x22  Code  Gb  lens_ctl.o [1]
+motor_continue_move      0x800'1eb5    0x32  Code  Gb  lens_ctl.o [1]
+motor_durability_test_init
+                         0x800'1ee9    0xda  Code  Gb  lens_ctl.o [1]
+motor_position_get       0x800'1fe5    0x94  Code  Gb  lens_ctl.o [1]
+new_vd_A_flg            0x2000'00a2     0x1  Data  Gb  bsp_41949.o [1]
+new_vd_B_flg            0x2000'00a3     0x1  Data  Gb  bsp_41949.o [1]
+new_vd_D_flg            0x2000'00a4     0x1  Data  Gb  bsp_41949.o [1]
+obuf                    0x2000'3fcc    0x50  Data  Lc  xfiles.o [2]
+osDelay                  0x800'3ccd     0xe  Code  Gb  cmsis_os.o [1]
+osKernelStart            0x800'3c65     0xa  Code  Gb  cmsis_os.o [1]
+osMessageCreate          0x800'3cef    0x2a  Code  Gb  cmsis_os.o [1]
+osMessageGet             0x800'3d55    0x5c  Code  Gb  cmsis_os.o [1]
+osMessagePut             0x800'3d19    0x3c  Code  Gb  cmsis_os.o [1]
+osThreadCreate           0x800'3c6f    0x5e  Code  Gb  cmsis_os.o [1]
+os_messageQ_def_usart3FrameQueue
+                         0x800'6b04    0x10  Data  Gb  usart3.o [1]
+pFlash                  0x2000'4288    0x20  Data  Gb  stm32f1xx_hal_flash.o [1]
+printf                   0x800'35ad    0x28  Code  Gb  printf.o [2]
+prvAddCurrentTaskToDelayedList
+                         0x800'5abd    0x5e  Code  Lc  tasks.o [1]
+prvAddNewTaskToReadyList
+                         0x800'5519    0xaa  Code  Lc  tasks.o [1]
+prvCopyDataFromQueue     0x800'6057    0x28  Code  Lc  queue.o [1]
+prvCopyDataToQueue       0x800'5fef    0x68  Code  Lc  queue.o [1]
+prvDeleteTCB             0x800'597d    0x2a  Code  Lc  tasks.o [1]
+prvIdleTask              0x800'5939    0x44  Code  Lc  tasks.o [1]
+prvInitialiseNewQueue    0x800'5c39    0x1e  Code  Lc  queue.o [1]
+prvInitialiseNewTask     0x800'548b    0x8e  Code  Lc  tasks.o [1]
+prvInsertBlockIntoFreeList
+                         0x800'6ef9    0x46  Code  Lc  heap_4.o [1]
+prvIsQueueEmpty          0x800'60e7    0x16  Code  Lc  queue.o [1]
+prvResetNextTaskUnblockTime
+                         0x800'59a7    0x1a  Code  Lc  tasks.o [1]
+prvTaskExitError         0x800'7031    0x1c  Code  Lc  port.o [1]
+prvUnlockQueue           0x800'607f    0x68  Code  Lc  queue.o [1]
+putchar                  0x800'8209     0xc  Code  Gb  putchar.o [2]
+pvPortMalloc             0x800'6d85   0x10c  Code  Gb  heap_4.o [1]
+pxCurrentTCB            0x2000'3d98     0x4  Data  Gb  tasks.o [1]
+pxDelayedTaskList       0x2000'3d9c     0x4  Data  Lc  tasks.o [1]
+pxEnd                   0x2000'0938     0x4  Data  Lc  heap_4.o [1]
+pxOverflowDelayedTaskList
+                        0x2000'3da0     0x4  Data  Lc  tasks.o [1]
+pxPortInitialiseStack    0x800'7011    0x20  Code  Gb  port.o [1]
+pxReadyTasksLists       0x2000'3e10    0x8c  Data  Lc  tasks.o [1]
+scalbln                  0x800'1299          Code  Gb  ldexp.o [3]
+scalblnl                 0x800'1299          Code  Gb  ldexp.o [3]
+scalbn                   0x800'1299          Code  Gb  ldexp.o [3]
+scalbnl                  0x800'1299          Code  Gb  ldexp.o [3]
+scale                    0x800'0fb7    0x46  Code  Lc  xprintffull_nomb.o [2]
+sec_hand                0x2000'42cc     0x4  Data  Lc  xfail_s.o [2]
+speed_level_A           0x2000'009c     0x1  Data  Gb  bsp_41949.o [1]
+speed_level_B           0x2000'009d     0x1  Data  Gb  bsp_41949.o [1]
+speed_level_D           0x2000'009e     0x1  Data  Gb  bsp_41949.o [1]
+start_step_Acount       0x2000'0080     0x1  Data  Gb  bsp_41949.o [1]
+start_step_Bcount       0x2000'001d     0x1  Data  Gb  bsp_41949.o [1]
+start_step_Dcount       0x2000'001e     0x1  Data  Gb  bsp_41949.o [1]
+step_Acount             0x2000'00ae     0x2  Data  Gb  bsp_41949.o [1]
+step_Bcount             0x2000'0026     0x2  Data  Gb  bsp_41949.o [1]
+step_Dcount             0x2000'0028     0x2  Data  Gb  bsp_41949.o [1]
+strchr                   0x800'10ed          Code  Gb  strchr.o [4]
+ucHeap                  0x2000'0950  0x2800  Data  Lc  heap_4.o [1]
+ucMaxSysCallPriority    0x2000'0894     0x1  Data  Lc  port.o [1]
+ulMaxPRIGROUPValue      0x2000'089c     0x4  Data  Lc  port.o [1]
+ulTaskSwitchedInTime    0x2000'3de4     0x4  Data  Lc  tasks.o [1]
+usart1FrameBuf          0x2000'3cc0    0xa0  Data  Gb  usart1.o [1]
+usart1FrameQueueHandle  0x2000'3d6c     0x4  Data  Gb  usart1.o [1]
+usart1FrameUsed         0x2000'3d60     0x8  Data  Gb  usart1.o [1]
+usart1_rx_buf           0x2000'3ac0   0x100  Data  Lc  usart1.o [1]
+usart1_rx_head          0x2000'42d4     0x2  Data  Lc  usart1.o [1]
+usart1_rx_tail          0x2000'3d68     0x2  Data  Lc  usart1.o [1]
+usart3FrameBuf          0x2000'3f7c    0x50  Data  Gb  usart3.o [1]
+usart3FrameQueueHandle  0x2000'42b4     0x4  Data  Gb  usart3.o [1]
+usart3FrameUsed         0x2000'42a8     0x8  Data  Gb  usart3.o [1]
+usart3_frameHandle      0x2000'42b8     0x4  Data  Gb  freertos.o [1]
+usart3_rx_buf           0x2000'3bc0   0x100  Data  Lc  usart3.o [1]
+usart3_rx_head          0x2000'42b0     0x2  Data  Lc  usart3.o [1]
+usart3_rx_tail          0x2000'42b2     0x2  Data  Lc  usart3.o [1]
+uwTick                  0x2000'08a4     0x4  Data  Gb  stm32f1xx_hal.o [1]
+uwTickFreq              0x2000'08a0     0x1  Data  Gb  stm32f1xx_hal.o [1]
+uwTickPrio              0x2000'08a8     0x4  Data  Gb  stm32f1xx_hal.o [1]
+uxCriticalNesting       0x2000'0898     0x4  Data  Lc  port.o [1]
+uxCurrentNumberOfTasks  0x2000'3dbc     0x4  Data  Lc  tasks.o [1]
+uxDeletedTasksWaitingCleanUp
+                        0x2000'3da4     0x4  Data  Lc  tasks.o [1]
+uxListRemove             0x800'6feb    0x26  Code  Gb  list.o [1]
+uxSchedulerSuspended    0x2000'3de0     0x4  Data  Lc  tasks.o [1]
+uxTaskNumber            0x2000'3dd8     0x4  Data  Lc  tasks.o [1]
+uxTopReadyPriority      0x2000'3dc4     0x4  Data  Lc  tasks.o [1]
+vApplicationGetIdleTaskMemory
+                         0x800'71c1    0x10  Code  Gb  freertos.o [1]
+vListInitialise          0x800'6f7f    0x1a  Code  Gb  list.o [1]
+vListInitialiseItem      0x800'6f99     0x6  Code  Gb  list.o [1]
+vListInsert              0x800'6fb9    0x32  Code  Gb  list.o [1]
+vListInsertEnd           0x800'6f9f    0x1a  Code  Gb  list.o [1]
+vPortEnterCritical       0x800'70d5    0x32  Code  Gb  port.o [1]
+vPortExitCritical        0x800'7107    0x22  Code  Gb  port.o [1]
+vPortFree                0x800'6e9f    0x4c  Code  Gb  heap_4.o [1]
+vPortStartFirstTask      0x800'7527          Code  Gb  portasm.o [1]
+vPortValidateInterruptPriority
+                         0x800'7145    0x3c  Code  Gb  port.o [1]
+vTaskDelay               0x800'55c3    0x2e  Code  Gb  tasks.o [1]
+vTaskInternalSetTimeOutState
+                         0x800'58c3     0xe  Code  Gb  tasks.o [1]
+vTaskMissedYield         0x800'592f     0xa  Code  Gb  tasks.o [1]
+vTaskPlaceOnEventList    0x800'5847    0x20  Code  Gb  tasks.o [1]
+vTaskStartScheduler      0x800'5611    0x52  Code  Gb  tasks.o [1]
+vTaskSuspendAll          0x800'566d     0xc  Code  Gb  tasks.o [1]
+vTaskSwitchContext       0x800'57e3    0x64  Code  Gb  tasks.o [1]
+xBlockAllocatedBit      0x2000'094c     0x4  Data  Lc  heap_4.o [1]
+xDelayedTaskList1       0x2000'3de8    0x14  Data  Lc  tasks.o [1]
+xDelayedTaskList2       0x2000'3dfc    0x14  Data  Lc  tasks.o [1]
+xFreeBytesRemaining     0x2000'093c     0x4  Data  Lc  heap_4.o [1]
+xIdleStack              0x2000'38c0   0x200  Data  Lc  freertos.o [1]
+xIdleTaskTCBBuffer      0x2000'3860    0x60  Data  Lc  freertos.o [1]
+xMinimumEverFreeBytesRemaining
+                        0x2000'0940     0x4  Data  Lc  heap_4.o [1]
+xNextTaskUnblockTime    0x2000'3ddc     0x4  Data  Lc  tasks.o [1]
+xNumOfOverflows         0x2000'3dd4     0x4  Data  Lc  tasks.o [1]
+xNumberOfSuccessfulAllocations
+                        0x2000'0944     0x4  Data  Lc  heap_4.o [1]
+xNumberOfSuccessfulFrees
+                        0x2000'0948     0x4  Data  Lc  heap_4.o [1]
+xPendedTicks            0x2000'3dcc     0x4  Data  Lc  tasks.o [1]
+xPendingReadyList       0x2000'3d70    0x14  Data  Lc  tasks.o [1]
+xPortStartScheduler      0x800'704d    0x78  Code  Gb  port.o [1]
+xQueueGenericCreate      0x800'5c01    0x38  Code  Gb  queue.o [1]
+xQueueGenericCreateStatic
+                         0x800'5ba3    0x5e  Code  Gb  queue.o [1]
+xQueueGenericReset       0x800'5b31    0x72  Code  Gb  queue.o [1]
+xQueueGenericSend        0x800'5c57   0x122  Code  Gb  queue.o [1]
+xQueueGenericSendFromISR
+                         0x800'5d81    0x8c  Code  Gb  queue.o [1]
+xQueueReceive            0x800'5e21    0xfc  Code  Gb  queue.o [1]
+xQueueReceiveFromISR     0x800'5f5d    0x82  Code  Gb  queue.o [1]
+xSchedulerRunning       0x2000'3dc8     0x4  Data  Lc  tasks.o [1]
+xStart                  0x2000'0930     0x8  Data  Lc  heap_4.o [1]
+xSuspendedTaskList      0x2000'3da8    0x14  Data  Lc  tasks.o [1]
+xTaskCheckForTimeOut     0x800'58d1    0x5e  Code  Gb  tasks.o [1]
+xTaskCreate              0x800'542f    0x5c  Code  Gb  tasks.o [1]
+xTaskCreateStatic        0x800'53d1    0x5e  Code  Gb  tasks.o [1]
+xTaskGetSchedulerState   0x800'59c1    0x18  Code  Gb  tasks.o [1]
+xTaskIncrementTick       0x800'5725    0xbe  Code  Gb  tasks.o [1]
+xTaskPriorityDisinherit
+                         0x800'59eb    0x84  Code  Gb  tasks.o [1]
+xTaskRemoveFromEventList
+                         0x800'586d    0x4c  Code  Gb  tasks.o [1]
+xTaskResumeAll           0x800'5679    0x9c  Code  Gb  tasks.o [1]
+xTasksWaitingTermination
+                        0x2000'3d84    0x14  Data  Lc  tasks.o [1]
+xTickCount              0x2000'3dc0     0x4  Data  Lc  tasks.o [1]
+xYieldPending           0x2000'3dd0     0x4  Data  Lc  tasks.o [1]
+zoom_compensate         0x2000'34d8   0x388  Data  Gb  bsp_41949.o [1]
+zoom_compensate_base     0x800'791c   0x388  Data  Gb  bsp_41949.o [1]
+zoom_start_timer        0x2000'42c8     0x1  Data  Gb  lens_ctl.o [1]
+zoom_time_cnt           0x2000'42ca     0x2  Data  Gb  lens_ctl.o [1]
+
+
+[1] = C:\Users\Administrator\Documents\stepping\EWARM\stepping\Obj
+[2] = dl7M_tlf.a
+[3] = m7M_tl.a
+[4] = rt7M_tl.a
+[5] = shb_l.a
+
+  30'621 bytes of readonly  code memory
+   4'449 bytes of readonly  data memory
+  18'136 bytes of readwrite data memory
+
+Errors: none
+Warnings: none

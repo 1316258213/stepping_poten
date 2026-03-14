@@ -1,0 +1,40 @@
+#ifndef __FLASH_H
+#define __FLASH_H
+
+#include "main.h"
+
+// Flash Page Size for STM32F103
+//#define FLASH_PAGE_SIZE 1024
+#define FLASH_SIZE_TTL 128
+#define CODE_SIZE_MAX 80
+// STM32F1 flash total size 128K, BASE address 0x08000000
+#define FLASH_USER_DATA_BASEADDR (FLASH_BASE + CODE_SIZE_MAX * FLASH_PAGE_SIZE) // 80k, page 80
+
+#define PRESET_TABLE_BASEADDR (FLASH_USER_DATA_BASEADDR)
+#define PRESET_TABLE_SIZE 1024 // Assuming Preset struct size fits or is managed
+
+#define SYSTEM_PARAMETERS_ADDR (PRESET_TABLE_BASEADDR + FLASH_PAGE_SIZE)
+//  addr for duration test
+#define FOCUS_DURATION_CNT_ADDR (SYSTEM_PARAMETERS_ADDR + FLASH_PAGE_SIZE)
+#define ZOOM_DURATION_CNT_ADDR (FOCUS_DURATION_CNT_ADDR + FLASH_PAGE_SIZE)
+#define IRIS_DURATION_CNT_ADDR (ZOOM_DURATION_CNT_ADDR + FLASH_PAGE_SIZE)
+#define FOCUS_MAX_STEP_ADDR (IRIS_DURATION_CNT_ADDR + FLASH_PAGE_SIZE)
+#define IRIS_MAX_STEP_ADDR (FOCUS_MAX_STEP_ADDR + FLASH_PAGE_SIZE)
+#define ZOOM_MAX_STEP_ADDR (IRIS_MAX_STEP_ADDR + FLASH_PAGE_SIZE)
+
+#define CALIBRATION_FLAG_ADDR (ZOOM_MAX_STEP_ADDR + FLASH_PAGE_SIZE)
+
+#define CALIBRATION_DONE_FLAG 0x5A
+
+// delta storage (one s16 each)
+#define IRIS_DELTA_ADDR (CALIBRATION_FLAG_ADDR + FLASH_PAGE_SIZE)
+#define ZOOM_DELTA_ADDR (IRIS_DELTA_ADDR + FLASH_PAGE_SIZE)
+
+// addr of Pelco D/P protocol
+#define PROGRAM_REGIST_CODE_ADDR (FLASH_BASE + (FLASH_SIZE_TTL - 1) * FLASH_PAGE_SIZE)
+
+void WriteShortDataToFlash(uint32_t flash_addr, int16_t *pData, int len);
+int ReadShortDataFromFlash(uint32_t flash_addr, int16_t *pDataOut, int len);
+void WriteWordDataToFlash(uint32_t Address, uint32_t Data);
+
+#endif /* __FLASH_H */
