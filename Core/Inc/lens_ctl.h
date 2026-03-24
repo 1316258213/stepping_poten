@@ -69,7 +69,6 @@ typedef struct
     uint8_t inter_wait;  // Wait time at PI. Unit: 100ms
     uint8_t period_wait; // Wait time at other end. Unit: 100ms
     uint32_t cnt;        // Total durability count
-    uint32_t time_cnt;   // Current durability count or time
 } Durability_Action_T;
 
 typedef struct

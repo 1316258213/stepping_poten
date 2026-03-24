@@ -16,9 +16,9 @@
 #define MS41949_Low()    HAL_GPIO_WritePin(MS41949_RS_GPIO_Port, MS41949_RS_Pin, GPIO_PIN_RESET)
 #define MS41949_High()   HAL_GPIO_WritePin(MS41949_RS_GPIO_Port, MS41949_RS_Pin, GPIO_PIN_SET)
 
-#define A_PWM 0x8888
-#define B_PWM 0x8888
-#define D_PWM 0x8888
+#define A_PWM 0xffff
+#define B_PWM 0xffff
+#define D_PWM 0xffff
 
 /* VF pulse width in microseconds.
  * If the motor vibrates / misses steps, try increasing to 5~10us.
@@ -40,11 +40,9 @@ static inline void VF_Pulse(GPIO_TypeDef *port, uint16_t pin)
 
 #define A_MOTOR_PARA_ADDR 0x24
 #define A_MOTOR_SPEED_ADDR 0x25
-#define A_MOTOR_MAX_STEP 0XFF
 
 #define B_MOTOR_PARA_ADDR 0x29
 #define B_MOTOR_SPEED_ADDR 0x2A
-#define B_MOTOR_MAX_STEP 0XFF
 
 #define D_MOTOR_PARA_ADDR 0x09
 #define D_MOTOR_SPEED_ADDR 0x0A
@@ -165,13 +163,10 @@ int8_t linkage_direction = 0; // 0: stop, 1: forward, -1: backward
 
 uint32_t addr24_value, addr25_value, addr29_value, addr2A_value, addr09_value, addr0A_value;
 uint8_t speed_level_A, speed_level_B, speed_level_D;
-uint8_t max_speed_level_A, max_speed_level_B, max_speed_level_D;
 volatile uint16_t A_remain_step, B_remain_step, D_remain_step;
 uint8_t last_A_psum, last_B_psum, last_D_psum;
 volatile uint8_t new_vd_A_flg, new_vd_B_flg, new_vd_D_flg;
 volatile uint8_t motor_A_running_flg, motor_B_running_flg, motor_D_running_flg;
-//uint8_t ms_param_install_flag;
-int16_t step_Acount, step_Bcount, step_Dcount;
 uint8_t start_step_Acount, start_step_Bcount, start_step_Dcount;
 uint8_t motor_A_target_dir, motor_B_target_dir, motor_D_target_dir;
 
@@ -199,12 +194,10 @@ void VFA_IRQ(void)
     {
         if (motor_A_target_dir == 0)
         {
-            step_Acount += A_PSUM[speed_level_A];
             gFocus_info.cur_step += A_PSUM[speed_level_A];
         }
         else
         {
-            step_Acount -= A_PSUM[speed_level_A];
             gFocus_info.cur_step -= A_PSUM[speed_level_A];
         }
         if (motor_A_target_dir == cur_dir)
@@ -237,13 +230,11 @@ void VFB_IRQ(void)
     {
         if (motor_B_target_dir == 0)
         {
-            step_Bcount += B_PSUM[speed_level_B];
             gIris_info.cur_step += B_PSUM[speed_level_B];
             // printf("DBG:Iris cur_step=%d,speed_level_b = %d\n", gIris_info.cur_step, speed_level_B);
         }
         else
         {
-            step_Bcount -= B_PSUM[speed_level_B];
             gIris_info.cur_step -= B_PSUM[speed_level_B];
             // printf("DBG:Iris cur_step=%d,speed_level_b = %d\n", gIris_info.cur_step,speed_level_B);
         }
@@ -275,12 +266,10 @@ void VFD_IRQ(void)
     {
         if (motor_D_target_dir == 0)
         {
-            step_Dcount += D_PSUM[speed_level_D];
             gZoom_info.cur_step += D_PSUM[speed_level_D];
         }
         else
         {
-            step_Dcount -= D_PSUM[speed_level_D];
             gZoom_info.cur_step -= D_PSUM[speed_level_D];
         }
         if (motor_D_target_dir == cur_dir)
@@ -377,9 +366,6 @@ void MS41949_Int1(void)
 void MS41949_Init(void)
 {
     MS41949_Rest(); // 复位MS41949
-    max_speed_level_A = 10;
-    max_speed_level_B = 10;
-    max_speed_level_D = 10;
     speed_level_A = 0;
     speed_level_B = 0;
     speed_level_D = 0;
@@ -409,9 +395,6 @@ void MS41949_Init(void)
     motor_A_running_flg = 0;
     motor_B_running_flg = 0;
     motor_D_running_flg = 0;
-    step_Acount = 0;
-    step_Bcount = 0;
-    step_Dcount = 0;
 }
 
 void MS_Set_Target_Dir(uint8_t motor, uint8_t dir)
@@ -438,7 +421,6 @@ void MS_Set_Max_Speed(uint8_t motor, uint8_t speed_level)
             gFocus_info.max_speed = A_MOTOR_MAX_SPEED_LEVEL - 1;
         else
             gFocus_info.max_speed = speed_level;
-        max_speed_level_A = gFocus_info.max_speed;
     }
     else if (motor == MS41949_MOTOR_B)
     {
@@ -446,7 +428,6 @@ void MS_Set_Max_Speed(uint8_t motor, uint8_t speed_level)
             gIris_info.max_speed = B_MOTOR_MAX_SPEED_LEVEL - 1;
         else
             gIris_info.max_speed = speed_level;
-        max_speed_level_B = gIris_info.max_speed;
     }
     else
     {
@@ -454,7 +435,6 @@ void MS_Set_Max_Speed(uint8_t motor, uint8_t speed_level)
             gZoom_info.max_speed = D_MOTOR_MAX_SPEED_LEVEL - 1;
         else
             gZoom_info.max_speed = speed_level;
-        max_speed_level_D = gZoom_info.max_speed;
     }
 }
 
@@ -581,8 +561,8 @@ void MS_Set_A_Stop(void)
     addr24_value &= 0xFF00; // 设置psum为0
     Spi_Write(0x23, 0x0000);
     Spi_Write(A_MOTOR_PARA_ADDR, addr24_value);
-    HAL_TIM_Base_Stop_IT(&htim2);
-    VF_A(); // 立即输出一个脉冲，确保电机停止
+    //HAL_TIM_Base_Stop_IT(&htim2);
+    //VF_A(); // 立即输出一个脉冲，确保电机停止
 }
 
 void MS_Cal_Motor_A_Stop_Step(uint16_t *stop_step1, uint16_t *stop_step2)
@@ -740,8 +720,8 @@ void MS_Set_B_Stop(void)
     addr29_value &= 0xFF00;
     Spi_Write(0x28, 0x0000);
     Spi_Write(B_MOTOR_PARA_ADDR, addr29_value);
-    HAL_TIM_Base_Stop_IT(&htim3);
-    VF_B();
+    //HAL_TIM_Base_Stop_IT(&htim3);
+    //VF_B();
 }
 
 void MS_Cal_Motor_B_Stop_Step(uint16_t *stop_step1, uint16_t *stop_step2)
@@ -865,8 +845,8 @@ void MS_Set_D_Stop(void)
     addr09_value &= 0xFF00;
     Spi_Write(0x08, 0x0000);
     Spi_Write(D_MOTOR_PARA_ADDR, addr09_value);
-    HAL_TIM_Base_Stop_IT(&htim4);
-    VF_D();
+    //HAL_TIM_Base_Stop_IT(&htim4);
+    //VF_D();
 }
 
 void MS_Cal_Motor_D_Stop_Step(uint16_t *stop_step1, uint16_t *stop_step2)
@@ -912,7 +892,6 @@ void MS_Update_Lens_D_Ctrl(void)
         else
         {
             speed_level_D--;
-            //psum = D_PSUM[speed_level_D];
         }
     }
     else
@@ -943,13 +922,10 @@ void MS_Update_Lens_D_Ctrl(void)
                     speed_level_D--;
                 }
             }
-
-            //psum = D_PSUM[speed_level_D];
         }
         else
         {
             speed_level_D--;
-            //psum = D_PSUM[speed_level_D];
         }
     }
     psum = D_PSUM[speed_level_D];

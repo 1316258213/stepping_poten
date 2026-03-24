@@ -216,15 +216,27 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   else if (htim->Instance == TIM2)
   {
       VFA_IRQ();
+      if (!motor_A_running_flg)
+      {
+          HAL_TIM_Base_Stop_IT(&htim2);
+      }
       //printf("DBG:VFA_IRQ called\r\n");
   }
   else if (htim->Instance == TIM3)
   {
       VFB_IRQ();
+      if (!motor_B_running_flg)
+      {
+          HAL_TIM_Base_Stop_IT(&htim3);
+      }
   }
   else if (htim->Instance == TIM4)
   {
       VFD_IRQ();
+      if (!motor_D_running_flg)
+      {
+          HAL_TIM_Base_Stop_IT(&htim4);
+      }
       //printf("DBG:VFD_IRQ called\r\n");
   }
   /* USER CODE END Callback 1 */

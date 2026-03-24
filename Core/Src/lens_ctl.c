@@ -241,7 +241,6 @@ void motor_durability_test_init(uint8_t motor, uint8_t action, uint8_t time, uin
         gFocus_info.max_speed = speed;
         gFocus_info.durability.inter_wait = inter_wait;
         gFocus_info.durability.period_wait = period_wait;
-        gFocus_info.durability.time_cnt = 0;
     }
     else if (motor == IRIS_MOTOR)
     {
@@ -261,7 +260,6 @@ void motor_durability_test_init(uint8_t motor, uint8_t action, uint8_t time, uin
         gIris_info.max_speed = speed;
         gIris_info.durability.inter_wait = inter_wait;
         gIris_info.durability.period_wait = period_wait;
-        gIris_info.durability.time_cnt = 0;
     }
     else if (motor == ZOOM_MOTOR)
     {
@@ -281,7 +279,6 @@ void motor_durability_test_init(uint8_t motor, uint8_t action, uint8_t time, uin
         gZoom_info.max_speed = speed;
         gZoom_info.durability.inter_wait = inter_wait;
         gZoom_info.durability.period_wait = period_wait;
-        gZoom_info.durability.time_cnt = 0;
     }
 }
 
@@ -320,7 +317,8 @@ void motor_position_get(void)
     data[13] = (gZoom_info.cur_step >> 8) & 0xFF;
     data[14] = gZoom_info.cur_step & 0xFF;
 
-    for (i = 2; i < 15; i++) check ^= data[i];
+    for (i = 2; i < 15; i++) 
+		check ^= data[i];
     data[15] = check;
 
     HAL_UART_Transmit(&huart3, data, 16, 100);
@@ -430,7 +428,7 @@ void Lens_Focus_Durability(void)
             if (Focus_PI_low_block_check()) // Focus到达了PI
             {
                 MS_Set_A_Stop();
-                printf("DBG:to high step_Acount %d\r\n", step_Acount);
+                printf("DBG:to high step_count %d\r\n", gFocus_info.cur_step);
                 start_step_Acount = 0; // 暂停计时器3的步数计算
                 gFocus_info.action_state = 2;
                 focus_start_timer = 1; // 计时器4开始focus_time_cnt++
@@ -463,7 +461,7 @@ void Lens_Focus_Durability(void)
             if (Focus_PI_high_block_check()) // Focus到达了PI
             {
                 MS_Set_A_Stop();
-                printf("DBG:to high step_Acount %d\r\n", step_Acount);
+                printf("DBG:to high step_count %d\r\n", gFocus_info.cur_step);
                 start_step_Acount = 0;
                 gFocus_info.action_state = 4;
                 focus_start_timer = 1;
@@ -474,12 +472,11 @@ void Lens_Focus_Durability(void)
         case 4: // 等待 period_wait时间，然后掉头
             if (focus_time_cnt >= 400)
             {
-                gFocus_info.durability.time_cnt++;
                 gFocus_info.durability.cnt++;
                 focus_start_timer = 0;
                 // printf("DBG:Focus durability cnt:%d\r\n", gFocus_info.durability.cnt);
-                if (gFocus_info.durability.time_cnt % 100 == 0 &&
-                    gFocus_info.durability.time_cnt != 0) // 每100次保存一次
+                if (gFocus_info.durability.cnt % 100 == 0 &&
+                    gFocus_info.durability.cnt != 0) // 每100次保存一次
                 {
                     WriteWordDataToFlash(FOCUS_DURATION_CNT_ADDR, gFocus_info.durability.cnt);
                 }
@@ -596,7 +593,6 @@ void Lens_Iris_Durability(void)
                 gIris_info.action_state = 1;
                 start_step_Bcount = 1;
                 step_count_flag = 0; // 重置计时标志
-                step_Bcount = 0;
                 // printf("DBG:Iris moving to LOW direction.\n");
             }
             break;
@@ -604,7 +600,7 @@ void Lens_Iris_Durability(void)
             if (Iris_PI_low_block_check()) // Focus到达了PI
             {
                 MS_Set_B_Stop();
-                printf("DBG:to low step_Bcount %d\r\n", step_Bcount);
+                printf("DBG:to low step_count %d\r\n", gIris_info.cur_step);
                 start_step_Bcount = 0; // 暂停计时器3的步数计算
                 gIris_info.action_state = 2;
                 iris_start_timer = 1; // 计时器4开始focus_time_cnt++
@@ -631,7 +627,6 @@ void Lens_Iris_Durability(void)
                 start_step_Bcount = 1;
                 step_count_flag = 0;
                 gIris_info.action_state = 3; // 只在第一次进入时计时
-                step_Bcount = 0;
                 // printf("DBG:Iris moving to HIGH direction.\n");
             }
             break;
@@ -639,7 +634,7 @@ void Lens_Iris_Durability(void)
             if (Iris_PI_high_block_check()) // Focus到达了PI
             {
                 MS_Set_B_Stop();
-                printf("DBG:to high step_Bcount %d\r\n", step_Bcount);
+                printf("DBG:to high step_count %d\r\n", gIris_info.cur_step);
                 start_step_Bcount = 0;
                 gIris_info.action_state = 4;
                 iris_start_timer = 1;
@@ -650,11 +645,10 @@ void Lens_Iris_Durability(void)
         case 4: // 等待 period_wait时间，然后掉头
             if (iris_time_cnt >= 200)
             {
-                gIris_info.durability.time_cnt++;
                 gIris_info.durability.cnt++;
                 iris_start_timer = 0;
                 // printf("DBG:Focus durability cnt:%d\r\n", gFocus_info.durability.cnt);
-                if (gIris_info.durability.time_cnt % 100 == 0) // 每100次保存一次
+                if (gIris_info.durability.cnt % 100 == 0) // 每100次保存一次
                 {
                     WriteWordDataToFlash(IRIS_DURATION_CNT_ADDR, gIris_info.durability.cnt);
                 }
@@ -768,7 +762,6 @@ void Lens_Zoom_Durability(void)
                 gZoom_info.action_state = 1;
                 start_step_Dcount = 1;
                 step_count_flag = 0; // 重置计时标志
-                step_Dcount = 0;
                 // printf("DBG:Zoom moving to LOW direction.\n");
             }
             break;
@@ -776,7 +769,7 @@ void Lens_Zoom_Durability(void)
             if (Zoom_PI_low_block_check()) // Focus到达了PI
             {
                 MS_Set_D_Stop();
-                printf("DBG:to low step_Dcount %d\r\n", step_Dcount);
+                printf("DBG:to low step_count %d\r\n", gZoom_info.cur_step);
                 start_step_Dcount = 0; // 暂停计时器3的步数计算
                 gZoom_info.action_state = 2;
                 zoom_start_timer = 1; // 计时器4开始focus_time_cnt++
@@ -803,7 +796,6 @@ void Lens_Zoom_Durability(void)
                 start_step_Dcount = 1;
                 step_count_flag = 0;
                 gZoom_info.action_state = 3; // 只在第一次进入时计时
-                step_Dcount = 0;
                 // printf("DBG:Zoom moving to HIGH direction.\n");
             }
             break;
@@ -811,7 +803,7 @@ void Lens_Zoom_Durability(void)
             if (Zoom_PI_high_block_check()) // Focus到达了PI
             {
                 MS_Set_D_Stop();
-                printf("DBG:to high step_Dcount %d\r\n", step_Dcount);
+                printf("DBG:to high step_count %d\r\n", gZoom_info.cur_step);
                 start_step_Dcount = 0;
                 gZoom_info.action_state = 4;
                 zoom_start_timer = 1;
@@ -822,11 +814,10 @@ void Lens_Zoom_Durability(void)
         case 4: // 等待 period_wait时间，然后掉头
             if (zoom_time_cnt >= 200)
             {
-                gZoom_info.durability.time_cnt++;
                 gZoom_info.durability.cnt++;
                 zoom_start_timer = 0;
                 // printf("DBG:Focus durability cnt:%d\r\n", gFocus_info.durability.cnt);
-                if (gZoom_info.durability.time_cnt % 100 == 0) // 每100次保存一次
+                if (gZoom_info.durability.cnt % 100 == 0) // 每100次保存一次
                 {
                     WriteWordDataToFlash(ZOOM_DURATION_CNT_ADDR, gZoom_info.durability.cnt);
                 }

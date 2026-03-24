@@ -36,14 +36,14 @@ extern const uint16_t zoom_compensate_base[ZOOM_COMPENSATE_ARRAY_SIZE];
 extern uint8_t start_step_Acount;
 extern uint8_t start_step_Bcount;
 extern uint8_t start_step_Dcount;
-extern int16_t step_Acount;
-extern int16_t step_Bcount;
-extern int16_t step_Dcount;
 
 /* Per-motor "new VD" flags set by TIM IRQs (A->TIM2, B->TIM3, D->TIM4). */
 extern volatile uint8_t new_vd_A_flg;
 extern volatile uint8_t new_vd_B_flg;
 extern volatile uint8_t new_vd_D_flg;
+extern volatile uint8_t motor_A_running_flg;
+extern volatile uint8_t motor_B_running_flg;
+extern volatile uint8_t motor_D_running_flg;
 
 // Function Prototypes
 void MS41949_Init(void);
