@@ -1,54 +1,58 @@
-# STM32/FreeRTOS 工程 .gitignore
+# STM32/FreeRTOS + IAR(EWARM) .gitignore
 
-# 编译输出
-EWARM/test/Obj/
-EWARM/test/Exe/
-EWARM/test/List/
-EWARM/test/*.dep
-EWARM/test/*.pbi*
-EWARM/test/*.xcl
-EWARM/test/*.db*
-EWARM/test/*.crun
-EWARM/test/*.dbgdt
-EWARM/test/*.dnx
-EWARM/test/*.test.*
-EWARM/test/*.wsdt
-EWARM/test/*.general.xcl
-EWARM/test/*.driver.xcl
+# IAR/EWARM build output directories (all targets/configs)
+EWARM/**/Obj/
+EWARM/**/Exe/
+EWARM/**/List/
 
-# IAR 工程临时文件
-EWARM/*.ewd
-EWARM/*.ewt
-EWARM/*.bak
-EWARM/*.ewp.lock
+# IAR generated intermediate/output files
+EWARM/**/*.o
+EWARM/**/*.out
+EWARM/**/*.hex
+EWARM/**/*.map
+EWARM/**/*.dep
+EWARM/**/*.pbi
+EWARM/**/*.pbi.dep
+EWARM/**/*.pbd
+EWARM/**/*.pbw
+EWARM/**/*.xcl
+EWARM/**/build.ninja
+EWARM/**/.ninja_log
+EWARM/**/.ninja_deps
+EWARM/**/*.browse
+
+# IAR debug/session/temp files
+EWARM/**/*.ewd
+EWARM/**/*.ewt
+EWARM/**/*.ewp.lock
+EWARM/**/*.db*
+EWARM/**/*.crun
+EWARM/**/*.dbgdt
+EWARM/**/*.dnx
+EWARM/**/*.wsdt
 EWARM/settings/
 
-# CubeMX 生成的备份文件
+# Keep IAR project files
+!EWARM/**/*.ewp
+!EWARM/**/*.eww
+!EWARM/**/*.icf
+!EWARM/**/startup_*.s
+
+# CubeMX backup
 *.ioc-backup
 
-# 用户日志/临时文件
+# User logs/temp files
 *.log
 *.tmp
 *.bak
 ~$*
 
-# VSCode 配置
+# VS Code local settings
 .vscode/
 
-# 系统文件
+# OS/editor temp files
 .DS_Store
 Thumbs.db
-
-# 其他常见忽略
 *.swp
 *.swo
 *.swn
-
-# 不忽略源码、配置和工程文件
-!Core/**
-!Drivers/**
-!Middlewares/**
-!EWARM/*.ewp
-!EWARM/*.eww
-!EWARM/*.ewd
-!test.ioc
