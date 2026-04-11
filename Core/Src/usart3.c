@@ -6,7 +6,60 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <LowLevelIOInterface.h>
+int iar9x_putc(int x);
+#pragma module_name = "?__write"
+ 
+ 
+#ifdef __GNUC__
+/* With GCC, small printf (option LD Linker->Libraries->Small printf
+ set to 'Yes') calls __io_putchar() */
+#define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
+#else
+#define PUTCHAR_PROTOTYPE int iar9x_putc(int ch)
+#endif /* __GNUC__ */
+ 
+ 
+/*
+* If the __write implementation uses internal buffering, uncomment
+* the following line to ensure that we are called with "buffer" as 0
+* (i.e. flush) when the application terminates.
+*/
+size_t __write(int handle, const unsigned char * buffer, size_t size)
+{
+    size_t nChars = 0;
+    if (buffer == 0)
+    {
+        /* This means that we should flush internal buffers. Since we don't we just return
+        * (Remember, "handle" == -1 means that all handles should be flushed.) */
+        return 0;
+    }
+    /* Only writes to "standard out" and "standard err", return failure for other handles*/
+    if (handle != _LLIO_STDOUT && handle != _LLIO_STDERR)
+    {
+        return _LLIO_ERROR;
+    }
+    for (/* Empty */; size != 0; --size)
+    {
+        if (iar9x_putc(*buffer++) < 0)
+        {
+            return _LLIO_ERROR;
+        }
+        ++nChars;
+    }
+    return nChars;
+}
+
 extern UART_HandleTypeDef huart3;
+
+/*** @brief Retargets the C library printf function to the USART. ***/
+PUTCHAR_PROTOTYPE
+{
+ /* Place your implementation of fputc here */
+ /* e.g. write a character to the USART and Loop until the end of transmission */
+ HAL_UART_Transmit(&huart3, (uint8_t *)&ch, 1, 0xFFFF);
+ return ch;
+}
 
 static uint8_t usart3_rx_buf[USART3_RX_BUF_SIZE];
 static volatile uint16_t usart3_rx_head = 0, usart3_rx_tail = 0;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BuildDb>
+    <Tool>
+        <Name>linker</Name>
+        <Parent>
+            <Path>E:\program\freertos\stepping\EWARM\stepping\Exe\stepping.out</Path>
+            <Output>
+                <Path>E:\program\freertos\stepping\EWARM\stepping\List\stepping.map</Path>
+            </Output>
+        </Parent>
+    </Tool>
+</BuildDb>

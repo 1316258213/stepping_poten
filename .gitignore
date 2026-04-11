@@ -50,6 +50,9 @@ EWARM/settings/
 # VS Code local settings
 .vscode/
 
+# CubeMX/CubeIDE workspace metadata
+.metadata/
+
 # OS/editor temp files
 .DS_Store
 Thumbs.db

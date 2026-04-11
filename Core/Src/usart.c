@@ -49,11 +49,11 @@ UART_HandleTypeDef huart3;
 DMA_HandleTypeDef hdma_usart2_tx;
 DMA_HandleTypeDef hdma_usart2_rx;
 
-int fputc(int ch, FILE *f)
-{
-    HAL_UART_Transmit(&huart3, (uint8_t *)&ch, 1, 10);
-    return ch;
-}
+//int fputc(int ch, FILE *f)
+//{
+//    HAL_UART_Transmit(&huart3, (uint8_t *)&ch, 1, 10);
+//    return ch;
+//}
 /* USART1 init function */
 
 void MX_USART1_UART_Init(void)
