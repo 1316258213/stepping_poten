@@ -811,7 +811,7 @@ void MS_Update_Lens_B_Ctrl(void)
     psum = B_PSUM[speed_level_B];
     MS_Set_B_Run_Register(psum, B_INTCTB[speed_level_B]);
 
-    if (B_remain_step > 0)
+    if (B_remain_step > 0 || psum > 0)
         start_step_Bcount = 1;
     else
         start_step_Bcount = 0;
