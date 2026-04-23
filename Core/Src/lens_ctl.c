@@ -8,6 +8,8 @@
 
 #define LIMIT_DET_INTERVAL_COUNT 1000 // ~1s based on measured ~50000 ≈ 100ms
 #define FOCUS_MOVE_INFINITY_STEP 65535
+#define DURABILITY_SPEED 4
+#define DURABILITY_STEP 65535
 
 Focus_data_t gFocus_info = {0};
 IRIS_data_t gIris_info = {0};
@@ -22,9 +24,9 @@ uint16_t iris_time_cnt = 0;
 uint8_t zoom_start_timer = 0;
 uint16_t zoom_time_cnt = 0;
 
-static uint8_t g_focus_calibration_state = 0;
-static uint8_t g_iris_calibration_state = 0;
-static uint8_t g_zoom_calibration_state = 0;
+// static uint8_t g_focus_calibration_state = 0;
+// static uint8_t g_iris_calibration_state = 0;
+// static uint8_t g_zoom_calibration_state = 0;
 
 void debug_dump_u16_array(const char *name, const uint16_t *arr, size_t len)
 {
@@ -87,16 +89,16 @@ bool Zoom_PI_high_block_check(void)
 
 void Lens_Ctrl_Init(void)
 {
-    int16_t calibration_flag = 0;
-    int16_t focus_max_step = 3000;
-    int16_t iris_max_step = 10000;
-    int16_t zoom_max_step = 10000;
+    // int16_t calibration_flag = 0;
+    // int16_t focus_max_step = 3000;
+    // int16_t iris_max_step = 10000;
+    // int16_t zoom_max_step = 10000;
 
     MS41949_Init();
 
-    ReadShortDataFromFlash(CALIBRATION_FLAG_ADDR, &calibration_flag, 1);
+    //ReadShortDataFromFlash(CALIBRATION_FLAG_ADDR, &calibration_flag, 1);
 
-    gFocus_info.durability.cnt = *(__IO uint32_t *)FOCUS_DURATION_CNT_ADDR;
+    //gFocus_info.durability.cnt = *(__IO uint32_t *)FOCUS_DURATION_CNT_ADDR;
 
     // Initialize motor status
     gFocus_info.cur_step = 0;
@@ -117,27 +119,27 @@ void Lens_Ctrl_Init(void)
     gZoom_info.ctrl.task_state = 0;
     gZoom_info.ctrl.task_id = LENS_TASK_FREE;
 
-    if (calibration_flag == (int16_t)CALIBRATION_DONE_FLAG)
-    {
+    //if (calibration_flag == (int16_t)CALIBRATION_DONE_FLAG)
+    //{
         // printf("DBG:Calibration data found. Loading from flash.\r\n");
         // ReadShortDataFromFlash(FOCUS_MAX_STEP_ADDR, &focus_max_step, 1);
         // ReadShortDataFromFlash(IRIS_MAX_STEP_ADDR, &iris_max_step, 1);
         // ReadShortDataFromFlash(ZOOM_MAX_STEP_ADDR, &zoom_max_step, 1);
-        gFocus_info.max_step = (uint16_t)focus_max_step; //删
-        gIris_info.max_step = (uint16_t)iris_max_step;   //删
-        gZoom_info.max_step = (uint16_t)zoom_max_step;   //删
-    }
-    else
-    {
+        // gFocus_info.max_step = (uint16_t)focus_max_step; //删
+        // gIris_info.max_step = (uint16_t)iris_max_step;   //删
+        // gZoom_info.max_step = (uint16_t)zoom_max_step;   //删
+    //}
+    //else
+    //{
         // printf("DBG:No calibration data. Starting auto-calibration.\r\n");
-        gFocus_info.max_step = (uint16_t)focus_max_step;
-        gIris_info.max_step = (uint16_t)iris_max_step;
-        gZoom_info.max_step = (uint16_t)zoom_max_step;
+        // gFocus_info.max_step = (uint16_t)focus_max_step;
+        // gIris_info.max_step = (uint16_t)iris_max_step;
+        // gZoom_info.max_step = (uint16_t)zoom_max_step;
         // Lens_Focus_Calibration_Init();
         // Lens_Iris_Calibration_Init();
         // Lens_Zoom_Calibration_Init();
         // WriteWordDataToFlash(CALIBRATION_FLAG_ADDR, CALIBRATION_DONE_FLAG);
-    }
+    //}
     
     // Apply stored deltas
     {
@@ -207,7 +209,7 @@ void motor_continue_move(uint8_t motor, uint8_t action, uint16_t speed)
         gZoom_info.action_state = 0;
     }
 }
-
+#if 0
 void motor_durability_test_init(uint8_t motor, uint8_t action, uint8_t time, uint8_t speed, uint8_t inter_wait, uint8_t period_wait)
 {
     if (action == DURABILITY_CLEAR)
@@ -281,7 +283,7 @@ void motor_durability_test_init(uint8_t motor, uint8_t action, uint8_t time, uin
         gZoom_info.durability.period_wait = period_wait;
     }
 }
-
+#endif
 void motor_cnt_clean(uint8_t motor)
 {
     if (motor == FOCUS_MOTOR) gFocus_info.cur_step = 0;
@@ -327,33 +329,40 @@ void motor_position_get(void)
 void Lens_Control(void)
 {
     // Focus Tasks
-    if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_MANUAL_MOVE) {
+    if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_MANUAL_MOVE) //{
         Lens_Manual_Focus_move();
-    } else if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_DURABILITY_TEST) {
-        Lens_Focus_Durability();
-    } else if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_CALIBRATION) {
-        Lens_Focus_Calibration();
-    }
+    // } else if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_DURABILITY_TEST) {
+    //     Lens_Focus_Durability();
+    // } else if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_CALIBRATION) {
+    //     Lens_Focus_Calibration();
+    // }
     
     // Iris Tasks
-    if (gIris_info.ctrl.task_id == LENS_TASK_IRIS_MANUAL_MOVE) {
+    if (gIris_info.ctrl.task_id == LENS_TASK_IRIS_MANUAL_MOVE) //{
         Lens_Manual_Iris_move();
-    } else if (gIris_info.ctrl.task_id == LENS_TASK_IRIS_DURABILITY_TEST) {
-        Lens_Iris_Durability();
-    } else if (gIris_info.ctrl.task_id == LENS_TASK_IRIS_CALIBRATION) {
-        Lens_Iris_Calibration();
-    }
+    // } else if (gIris_info.ctrl.task_id == LENS_TASK_IRIS_DURABILITY_TEST) {
+    //     Lens_Iris_Durability();
+    // } else if (gIris_info.ctrl.task_id == LENS_TASK_IRIS_CALIBRATION) {
+    //     Lens_Iris_Calibration();
+    // }
     
     // Zoom Tasks
-    if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_MANUAL_MOVE) {
+    if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_MANUAL_MOVE) //{
         Lens_Manual_Zoom_move();
-    } else if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_DURABILITY_TEST) {
-        Lens_Zoom_Durability();
-    } else if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_CALIBRATION) {
-        Lens_Zoom_Calibration();
-    }
+    // } else if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_DURABILITY_TEST) {
+    //     Lens_Zoom_Durability();
+    // } else if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_CALIBRATION) {
+    //     Lens_Zoom_Calibration();
+    // }
     
-    MS41949_Run(); // Update registers
+    if (Lens_Linkage_IsActive())
+    {
+        MS41949_Run_Linkage();
+    }
+    else
+    {
+        MS41949_Run();
+    }
 
     // 检测电机停止事件并上报位置
     {
@@ -393,7 +402,7 @@ void Lens_Manual_Focus_move(void)
         }
     }
 }
-
+#if 0
 void Lens_Focus_Durability_Test_End(void)
 {
     focus_start_timer = 0;
@@ -403,7 +412,7 @@ void Lens_Focus_Durability_Test_End(void)
     start_step_Acount = 0;
     WriteWordDataToFlash(FOCUS_DURATION_CNT_ADDR, gFocus_info.durability.cnt);
 }
-
+#endif
 void Lens_Focus_Durability(void)
 {
     static uint8_t step_count_flag = 0;
@@ -412,12 +421,12 @@ void Lens_Focus_Durability(void)
         case 0:
             MS_Set_Target_Dir(FOCUS_MOTOR_INTERFACE, FOCUS_PI_LOW_DIR);
             MS_Set_Max_Speed(FOCUS_MOTOR_INTERFACE, 1);
-            MS_Set_Remain_Step(FOCUS_MOTOR_INTERFACE, 65535);
+            MS_Set_Remain_Step(FOCUS_MOTOR_INTERFACE, DURABILITY_STEP);
             // printf("DBG:Focus durability test start: mode %d, speed %d\r\n",
             // gFocus_info.durability.mode,gFocus_info.durability.speed);
             if (!Focus_PI_high_block_check())
             {
-                MS_Set_Max_Speed(FOCUS_MOTOR_INTERFACE, gFocus_info.durability.speed);
+                MS_Set_Max_Speed(FOCUS_MOTOR_INTERFACE, DURABILITY_SPEED);
                 gFocus_info.cur_step = 0;
                 gFocus_info.action_state = 1;
                 start_step_Acount = 1;
@@ -443,7 +452,7 @@ void Lens_Focus_Durability(void)
                 {
                     MS_Set_Target_Dir(FOCUS_MOTOR_INTERFACE, FOCUS_PI_HIGH_DIR); // 开始掉头向机械限位方向移动
                     MS_Set_Max_Speed(FOCUS_MOTOR_INTERFACE, 1);
-                    MS_Set_Remain_Step(FOCUS_MOTOR_INTERFACE, 65535);
+                    MS_Set_Remain_Step(FOCUS_MOTOR_INTERFACE, DURABILITY_STEP);
                     focus_start_timer = 0;
                     step_count_flag = 1;
                     // printf("DBG:Focus durability turning to HIGH direction.\n");
@@ -451,7 +460,7 @@ void Lens_Focus_Durability(void)
             }
             if (!Focus_PI_low_block_check())
             {
-                MS_Set_Max_Speed(FOCUS_MOTOR_INTERFACE, gFocus_info.durability.speed);
+                MS_Set_Max_Speed(FOCUS_MOTOR_INTERFACE, DURABILITY_SPEED);
                 start_step_Acount = 1;
                 step_count_flag = 0;
                 gFocus_info.action_state = 3; // 只在第一次进入时计时
@@ -485,7 +494,7 @@ void Lens_Focus_Durability(void)
             break;
     }
 }
-
+#if 0
 void Lens_Focus_Calibration_Init(void)
 {
     gFocus_info.ctrl.task_id = LENS_TASK_FOCUS_CALIBRATION;
@@ -553,7 +562,7 @@ void Lens_Iris_Durability_Test_End(void)
     start_step_Bcount = 0;
     WriteWordDataToFlash(IRIS_DURATION_CNT_ADDR, gIris_info.durability.cnt);
 }
-
+#endif
 void Lens_Manual_Iris_move(void)
 {
     if (gIris_info.action_state == 0)
@@ -575,7 +584,7 @@ void Lens_Manual_Iris_move(void)
         MS_Update_Lens_B_Ctrl();
     }
 }
-
+#if 0
 void Lens_Iris_Durability(void)
 {
     static uint8_t step_count_flag = 0;
@@ -588,7 +597,7 @@ void Lens_Iris_Durability(void)
             // printf("DBG:Iris durability test start:\r\n");
             if (!Iris_PI_high_block_check())
             {
-                MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, gIris_info.durability.speed);
+                MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, 4);
                 gIris_info.cur_step = 0;
                 gIris_info.action_state = 1;
                 start_step_Bcount = 1;
@@ -623,7 +632,7 @@ void Lens_Iris_Durability(void)
             }
             if (!Iris_PI_low_block_check())
             {
-                MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, gIris_info.durability.speed);
+                MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, 4);
                 start_step_Bcount = 1;
                 step_count_flag = 0;
                 gIris_info.action_state = 3; // 只在第一次进入时计时
@@ -713,7 +722,7 @@ void Lens_Iris_Calibration(void)
             break;
     }
 }
-
+#endif
 void Lens_Manual_Zoom_move(void)
 {
     if (gZoom_info.action_state == 0)
@@ -734,7 +743,7 @@ void Lens_Manual_Zoom_move(void)
         }
     }
 }
-
+#if 0
 void Lens_Zoom_Durability_Test_End(void)
 {
     zoom_start_timer = 0;
@@ -757,7 +766,7 @@ void Lens_Zoom_Durability(void)
             // printf("DBG:Zoom durability test start:\r\n");
             if (!Zoom_PI_high_block_check())
             {
-                MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, gZoom_info.durability.speed);
+                MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, 4);
                 gZoom_info.cur_step = 0;
                 gZoom_info.action_state = 1;
                 start_step_Dcount = 1;
@@ -792,7 +801,7 @@ void Lens_Zoom_Durability(void)
             }
             if (!Zoom_PI_low_block_check())
             {
-                MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, gZoom_info.durability.speed);
+                MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, 4);
                 start_step_Dcount = 1;
                 step_count_flag = 0;
                 gZoom_info.action_state = 3; // 只在第一次进入时计时
@@ -882,31 +891,52 @@ void Lens_Zoom_Calibration(void)
             break;
     }
 }
-
+#endif
 void limit_detection(void)
 {
     static uint32_t limit_det_counter = 0;
     if (++limit_det_counter < LIMIT_DET_INTERVAL_COUNT) return;
     limit_det_counter = 0;
+    uint8_t focus_low,focus_high,iris_low,iris_high,zoom_low,zoom_high = 0;
 
     if (Focus_PI_low_block_check()) {
-        printf("DBG:Focus Low Trigger\r\n");
+        //printf("DBG:Focus Low Trigger\r\n");
+        focus_low = 1;
     }
+    else
+        focus_low = 0;
     if (Focus_PI_high_block_check()) {
-        printf("DBG:Focus High Trigger\r\n");
+        //printf("DBG:Focus High Trigger\r\n");
+        focus_high = 1;
     }
+    else
+        focus_high = 0;
     if (Iris_PI_low_block_check()) {
-        printf("DBG:Iris Low Trigger\r\n");
+        //printf("DBG:Iris Low Trigger\r\n");
+        iris_low = 1;
     }
+    else
+        iris_low = 0;
     if (Iris_PI_high_block_check()) {
-        printf("DBG:Iris High Trigger\r\n");
+        //printf("DBG:Iris High Trigger\r\n");
+        iris_high = 1;
     }
+    else
+        iris_high = 0;
     if (Zoom_PI_low_block_check()) {
-        printf("DBG:Zoom Low Trigger\r\n");
+        //printf("DBG:Zoom Low Trigger\r\n");
+        zoom_low = 1;
     }
+    else
+        zoom_low = 0;
     if (Zoom_PI_high_block_check()) {
-        printf("DBG:Zoom High Trigger\r\n");
+        //printf("DBG:Zoom High Trigger\r\n");
+        zoom_high = 1;
     }
+    else
+        zoom_high = 0;
+    printf("DBG:Limit Status - Focus Low: %d, Focus High: %d, Iris Low: %d, Iris High: %d, Zoom Low: %d, Zoom High: %d\r\n",
+           focus_low, focus_high, iris_low, iris_high, zoom_low, zoom_high);
 }
 
 void Lens_IrisZoom_Simple_Aging_Run(void)
@@ -930,12 +960,12 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
             iris_stopped = 0;
             zoom_stopped = 0;
             MS_Set_Target_Dir(IRIS_MOTOR_INTERFACE, IRIS_PI_LOW_DIR);
-            MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, (gIris_info.durability.speed ? gIris_info.durability.speed : 1));
-            MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, 65535);
+            MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, DURABILITY_SPEED);
+            MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, DURABILITY_STEP);
 
             MS_Set_Target_Dir(ZOOM_MOTOR_INTERFACE, ZOOM_PI_HIGH_DIR);
-            MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, (gZoom_info.durability.speed ? gZoom_info.durability.speed : 1));
-            MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, 65535);
+            MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, DURABILITY_SPEED);
+            MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, DURABILITY_STEP);
             state = AGE_WAIT_FWD_STOPS;
             // printf("DBG:Aging Test: FWD started.\n");
             break;
@@ -979,12 +1009,12 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
             iris_stopped = 0;
             zoom_stopped = 0;
             MS_Set_Target_Dir(IRIS_MOTOR_INTERFACE, IRIS_PI_HIGH_DIR);
-            MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, (gIris_info.durability.speed ? gIris_info.durability.speed : 1));
-            MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, 65535);
+            MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, DURABILITY_SPEED);
+            MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, DURABILITY_STEP);
 
             MS_Set_Target_Dir(ZOOM_MOTOR_INTERFACE, ZOOM_PI_LOW_DIR);
-            MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, (gZoom_info.durability.speed ? gZoom_info.durability.speed : 1));
-            MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, 65535);
+            MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, DURABILITY_SPEED);
+            MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, DURABILITY_STEP);
             state = AGE_WAIT_REV_STOPS;
             // printf("DBG:Aging Test: REV started.\n");
             break;

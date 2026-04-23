@@ -209,9 +209,9 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
                 //printf("DBG:CONTINUE_MOVE: motor=%d, dir=%d, speed=%d\r\n", target, cmd.cmd2, speed_pps);
                 break;
             case DURABILITY_ACTION:
-                speed_pps = cmd.data2 * 10; // 数据传输时，速度值➗10了，现在×回来
-                speed_level = speed_pps / 100;
-                motor_durability_test_init(target, cmd.cmd2, cmd.data1, speed_level, cmd.data3, cmd.data4);
+                // speed_pps = cmd.data2 * 10; // 数据传输时，速度值➗10了，现在×回来
+                // speed_level = speed_pps / 100;
+                // motor_durability_test_init(target, cmd.cmd2, cmd.data1, speed_level, cmd.data3, cmd.data4);
                 break;
             case CNT_CLEAN_ACTION:
                 motor_cnt_clean(target);

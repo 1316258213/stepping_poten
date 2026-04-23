@@ -223,7 +223,7 @@ void VFA_IRQ(void)
             if (A_remain_step <= A_PSUM[speed_level_A]) // 减速到最后时
             {
                 A_remain_step = 0;
-                // printf("DBG:MS_TIMER_IRQ A_remain_step zero!\n");
+                //printf("DBG:MS_TIMER_IRQ A_remain_step zero!\n");
             }
             else
             {
@@ -261,6 +261,7 @@ void VFB_IRQ(void)
             if (B_remain_step <= B_PSUM[speed_level_B]) // 减速到最后时
             {
                 B_remain_step = 0;
+                //printf("DBG:MS_TIMER_IRQ B_remain_step zero!\n");
             }
             else
             {
@@ -295,6 +296,7 @@ void VFD_IRQ(void)
             if (D_remain_step <= D_PSUM[speed_level_D]) // 减速到最后时
             {
                 D_remain_step = 0;
+                //printf("DBG:MS_TIMER_IRQ D_remain_step zero!\n");
             }
             else
             {
@@ -508,27 +510,108 @@ void MS41949_Run(void)
         new_vd_D_flg = 0;
     }
 }
+
+uint8_t Lens_Linkage_IsActive(void)
+{
+    return (uint8_t)(linkage_action_state || linkage_const_speed_mode);
+}
+
+void MS41949_Run_Linkage(void)
+{
+    /* Linkage mode forbids A-axis control. If A is still running, force stop. */
+    if (new_vd_A_flg)
+    {
+        if (motor_A_running_flg)
+        {
+            MS_Set_A_Stop();
+            start_step_Acount = 0;
+        }
+        new_vd_A_flg = 0;
+    }
+
+    /* Linkage path for B axis: register-only update, no accel/decel decision. */
+    if (new_vd_B_flg)
+    {
+        if (motor_B_running_flg)
+        {
+            if (B_remain_step == 0)
+            {
+                MS_Set_B_Stop();
+                start_step_Bcount = 0;
+            }
+            else
+            {
+                uint8_t speed = linkage_const_speed_mode ? linkage_const_speed_B : gIris_info.max_speed;
+                if (speed < 1U)
+                    speed = 1U;
+                if (speed > (B_MOTOR_MAX_SPEED_LEVEL - 1U))
+                    speed = (B_MOTOR_MAX_SPEED_LEVEL - 1U);
+
+                speed_level_B = speed;
+                if (motor_B_target_dir == MS41949_MOTOR_CW)
+                    addr29_value &= ~(1 << MOTOR_DIR_BIT);
+                else
+                    addr29_value |= (1 << MOTOR_DIR_BIT);
+
+                MS_Set_B_Run_Register(B_PSUM[speed_level_B], B_INTCTB[speed_level_B]);
+                start_step_Bcount = 1;
+            }
+        }
+        new_vd_B_flg = 0;
+    }
+
+    /* Linkage path for D axis: register-only update, no accel/decel decision. */
+    if (new_vd_D_flg)
+    {
+        if (motor_D_running_flg)
+        {
+            if (D_remain_step == 0)
+            {
+                MS_Set_D_Stop();
+                start_step_Dcount = 0;
+            }
+            else
+            {
+                uint8_t speed = linkage_const_speed_mode ? linkage_const_speed_D : gZoom_info.max_speed;
+                if (speed < 1U)
+                    speed = 1U;
+                if (speed > (D_MOTOR_MAX_SPEED_LEVEL - 1U))
+                    speed = (D_MOTOR_MAX_SPEED_LEVEL - 1U);
+
+                speed_level_D = speed;
+                if (motor_D_target_dir == MS41949_MOTOR_CW)
+                    addr09_value &= ~(1 << MOTOR_DIR_BIT);
+                else
+                    addr09_value |= (1 << MOTOR_DIR_BIT);
+
+                MS_Set_D_Run_Register(D_PSUM[speed_level_D], D_INTCTD[speed_level_D]);
+                start_step_Dcount = 1;
+            }
+        }
+        new_vd_D_flg = 0;
+    }
+}
 #if 1
 void MS41949_Set(void)
 {
     if (new_vd_A_flg)
     {
         if (motor_A_running_flg)
-            MS_Set_A_Register(A_PSUM[gFocus_info.durability.speed], A_INTCTA[gFocus_info.durability.speed],
+            MS_Set_A_Register(A_PSUM[gFocus_info.max_speed], A_INTCTA[gFocus_info.max_speed],
                               motor_A_target_dir);
         new_vd_A_flg = 0;
     }
     if (new_vd_B_flg)
     {
         if (motor_B_running_flg)
-            MS_Set_B_Register(B_PSUM[gIris_info.durability.speed], B_INTCTB[gIris_info.durability.speed],
+            MS_Set_B_Register(B_PSUM[gIris_info.max_speed], B_INTCTB[gIris_info.max_speed],
                               motor_B_target_dir);
         new_vd_B_flg = 0;
     }
     if (new_vd_D_flg)
     {
         if (motor_D_running_flg)
-            MS_Set_D_Register(D_PSUM[gZoom_info.durability.speed], D_INTCTD[gZoom_info.durability.speed],
+            MS_Set_D_Register(D_PSUM[gZoom_info.max_speed], D_INTCTD[gZoom_info.max_speed],
                               motor_D_target_dir);
         new_vd_D_flg = 0;
     }

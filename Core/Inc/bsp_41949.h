@@ -48,6 +48,7 @@ extern volatile uint8_t motor_D_running_flg;
 // Function Prototypes
 void MS41949_Init(void);
 void MS41949_Run(void);
+void MS41949_Run_Linkage(void);
 void MS41949_Set(void);
 
 // Low level control
@@ -87,6 +88,7 @@ void Lens_Linkage_Move_To(uint16_t target_index);
 void Lens_Linkage_Move_To_Focal(float focal);
 void Lens_Linkage_Stop(void);
 void Lens_Linkage_Action(void);
+uint8_t Lens_Linkage_IsActive(void);
 
 // Interrupt Simulators (Called by TIM callback)
 void VFA_IRQ(void);
