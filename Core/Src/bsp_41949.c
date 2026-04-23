@@ -161,6 +161,24 @@ uint16_t linkage_cur_index = 0;
 uint16_t linkage_target_index = 0;
 int8_t linkage_direction = 0; // 0: stop, 1: forward, -1: backward
 
+/* Continuous linkage test mode:
+ * Move by short index segments and assign per-axis speed by step ratio,
+ * so both motors tend to reach each segment end at the same time.
+ */
+#define LINKAGE_CONTINUOUS_MODE 1U
+#define LINKAGE_SEGMENT_SPAN 6U
+#define LINKAGE_SPEED_MIN 1U
+#define LINKAGE_SPEED_MAX 8U
+
+#define LINKAGE_SPEED_METHOD_RATIO 0U
+#define LINKAGE_SPEED_METHOD_PULSE_MATCH 1U
+
+/* Linkage-only constant speed mode: no accel/decel inside each segment. */
+volatile uint8_t linkage_const_speed_mode = 0;
+uint8_t linkage_const_speed_B = 1;
+uint8_t linkage_const_speed_D = 1;
+volatile uint8_t linkage_speed_method = LINKAGE_SPEED_METHOD_RATIO;
+
 uint32_t addr24_value, addr25_value, addr29_value, addr2A_value, addr09_value, addr0A_value;
 uint8_t speed_level_A, speed_level_B, speed_level_D;
 volatile uint16_t A_remain_step, B_remain_step, D_remain_step;
@@ -490,23 +508,28 @@ void MS41949_Run(void)
         new_vd_D_flg = 0;
     }
 }
-#if 0
+#if 1
 void MS41949_Set(void)
 {
-    if (new_vd_A_flg || new_vd_B_flg || new_vd_D_flg)
+    if (new_vd_A_flg)
     {
-        if (motor_A_running_flg == 1)
+        if (motor_A_running_flg)
             MS_Set_A_Register(A_PSUM[gFocus_info.durability.speed], A_INTCTA[gFocus_info.durability.speed],
                               motor_A_target_dir);
-        if (motor_B_running_flg == 1)
+        new_vd_A_flg = 0;
+    }
+    if (new_vd_B_flg)
+    {
+        if (motor_B_running_flg)
             MS_Set_B_Register(B_PSUM[gIris_info.durability.speed], B_INTCTB[gIris_info.durability.speed],
                               motor_B_target_dir);
-        if (motor_D_running_flg == 1)
+        new_vd_B_flg = 0;
+    }
+    if (new_vd_D_flg)
+    {
+        if (motor_D_running_flg)
             MS_Set_D_Register(D_PSUM[gZoom_info.durability.speed], D_INTCTD[gZoom_info.durability.speed],
                               motor_D_target_dir);
-
-        new_vd_A_flg = 0;
-        new_vd_B_flg = 0;
         new_vd_D_flg = 0;
     }
 }
@@ -527,7 +550,7 @@ void MS_Set_A_Run_Register(uint8_t psum, uint32_t speed)
     Spi_Write(A_MOTOR_PARA_ADDR, addr24_value);
     Spi_Write(A_MOTOR_SPEED_ADDR, addr25_value);
 }
-#if 0
+#if 1
 void MS_Set_A_Register(uint8_t psum, uint32_t speed, uint8_t dir)
 {
     speed_level_A = gFocus_info.durability.speed;
@@ -686,7 +709,7 @@ void MS_Set_B_Run_Register(uint8_t psum, uint32_t speed)
     Spi_Write(B_MOTOR_PARA_ADDR, addr29_value);
     Spi_Write(B_MOTOR_SPEED_ADDR, addr2A_value);
 }
-#if 0
+#if 1
 void MS_Set_B_Register(uint8_t psum, uint32_t speed, uint8_t dir)
 {
     speed_level_B = gIris_info.durability.speed;
@@ -755,6 +778,36 @@ void MS_Update_Lens_B_Ctrl(void)
     uint16_t stop_require_step1 = 0, stop_require_step2 = 0;
     uint8_t psum = 0;
     uint8_t cur_dir = (addr29_value & (1 << MOTOR_DIR_BIT)) >> MOTOR_DIR_BIT;
+
+    if (linkage_const_speed_mode)
+    {
+        if (B_remain_step == 0)
+        {
+            MS_Set_B_Stop();
+            start_step_Bcount = 0;
+            return;
+        }
+
+        if (motor_B_target_dir != cur_dir)
+        {
+            addr29_value &= ~(1 << MOTOR_DIR_BIT);
+            if (motor_B_target_dir != MS41949_MOTOR_CW)
+            {
+                addr29_value |= (1 << MOTOR_DIR_BIT);
+            }
+        }
+
+        speed_level_B = linkage_const_speed_B;
+        if (speed_level_B < 1)
+            speed_level_B = 1;
+        if (speed_level_B > B_MOTOR_MAX_SPEED_LEVEL - 1)
+            speed_level_B = B_MOTOR_MAX_SPEED_LEVEL - 1;
+
+        psum = B_PSUM[speed_level_B];
+        MS_Set_B_Run_Register(psum, B_INTCTB[speed_level_B]);
+        start_step_Bcount = 1;
+        return;
+    }
 
     if (B_remain_step == 0)
     {
@@ -881,6 +934,36 @@ void MS_Update_Lens_D_Ctrl(void)
     uint8_t psum = 0;
     uint8_t cur_dir = (addr09_value & (1 << MOTOR_DIR_BIT)) >> MOTOR_DIR_BIT;
 
+    if (linkage_const_speed_mode)
+    {
+        if (D_remain_step == 0)
+        {
+            MS_Set_D_Stop();
+            start_step_Dcount = 0;
+            return;
+        }
+
+        if (motor_D_target_dir != cur_dir)
+        {
+            addr09_value &= ~(1 << MOTOR_DIR_BIT);
+            if (motor_D_target_dir != MS41949_MOTOR_CW)
+            {
+                addr09_value |= (1 << MOTOR_DIR_BIT);
+            }
+        }
+
+        speed_level_D = linkage_const_speed_D;
+        if (speed_level_D < 1)
+            speed_level_D = 1;
+        if (speed_level_D > D_MOTOR_MAX_SPEED_LEVEL - 1)
+            speed_level_D = D_MOTOR_MAX_SPEED_LEVEL - 1;
+
+        psum = D_PSUM[speed_level_D];
+        MS_Set_D_Run_Register(psum, D_INTCTD[speed_level_D]);
+        start_step_Dcount = 1;
+        return;
+    }
+
     if (D_remain_step == 0)
     {
         if (speed_level_D == 0)
@@ -937,7 +1020,7 @@ void MS_Update_Lens_D_Ctrl(void)
         start_step_Dcount = 0;
 }
 
-#if 0
+#if 1
 void MS_Set_D_Register(uint8_t psum, uint32_t speed, uint8_t dir)
 {
     speed_level_D = gZoom_info.durability.speed;
@@ -1151,9 +1234,98 @@ void Lens_Linkage_Stop(void)
 {
     linkage_action_state = 0;
     linkage_direction = 0;
+    linkage_const_speed_mode = 0;
+    linkage_const_speed_B = 1;
+    linkage_const_speed_D = 1;
     // MS_Set_A_Stop();
     // MS_Set_B_Stop();
     // MS_Set_D_Stop();
+}
+
+static uint16_t Lens_Linkage_NextSegmentIndex(void)
+{
+    if (linkage_direction == 0)
+        return linkage_cur_index;
+
+    uint16_t remain = (linkage_cur_index > linkage_target_index)
+                          ? (linkage_cur_index - linkage_target_index)
+                          : (linkage_target_index - linkage_cur_index);
+    uint16_t span = (remain > LINKAGE_SEGMENT_SPAN) ? LINKAGE_SEGMENT_SPAN : remain;
+
+    return (uint16_t)(linkage_cur_index + linkage_direction * span);
+}
+
+static uint8_t Lens_Linkage_ScaleSpeed(uint32_t axis_steps, uint32_t max_steps)
+{
+    if (axis_steps == 0U)
+        return 0U;
+
+    if (max_steps == 0U)
+        return LINKAGE_SPEED_MIN;
+
+    uint32_t scaled = (axis_steps * LINKAGE_SPEED_MAX + (max_steps / 2U)) / max_steps;
+    if (scaled < LINKAGE_SPEED_MIN)
+        scaled = LINKAGE_SPEED_MIN;
+    if (scaled > LINKAGE_SPEED_MAX)
+        scaled = LINKAGE_SPEED_MAX;
+    return (uint8_t)scaled;
+}
+
+static uint32_t Lens_Linkage_DivRoundUp(uint32_t num, uint32_t den)
+{
+    return (num + den - 1U) / den;
+}
+
+static void Lens_Linkage_SelectSpeedByPulseMatch(uint32_t iris_abs, uint32_t zoom_abs,
+                                                 uint8_t *iris_speed, uint8_t *zoom_speed)
+{
+    uint8_t b_min = (iris_abs == 0U) ? 0U : LINKAGE_SPEED_MIN;
+    uint8_t b_max = (iris_abs == 0U) ? 0U : LINKAGE_SPEED_MAX;
+    uint8_t d_min = (zoom_abs == 0U) ? 0U : LINKAGE_SPEED_MIN;
+    uint8_t d_max = (zoom_abs == 0U) ? 0U : LINKAGE_SPEED_MAX;
+
+    uint8_t best_b = b_min;
+    uint8_t best_d = d_min;
+    uint32_t best_diff = 0xFFFFFFFFU;
+    uint32_t best_sum = 0xFFFFFFFFU;
+
+    for (uint8_t sb = b_min; sb <= b_max; ++sb)
+    {
+        uint32_t pb = (iris_abs == 0U) ? 0U : Lens_Linkage_DivRoundUp(iris_abs, (uint32_t)B_PSUM[sb]);
+        for (uint8_t sd = d_min; sd <= d_max; ++sd)
+        {
+            uint32_t pd = (zoom_abs == 0U) ? 0U : Lens_Linkage_DivRoundUp(zoom_abs, (uint32_t)D_PSUM[sd]);
+            uint32_t diff = (pb >= pd) ? (pb - pd) : (pd - pb);
+            uint32_t sum = pb + pd;
+
+            if (diff < best_diff || (diff == best_diff && sum < best_sum))
+            {
+                best_diff = diff;
+                best_sum = sum;
+                best_b = sb;
+                best_d = sd;
+            }
+        }
+    }
+
+    *iris_speed = best_b;
+    *zoom_speed = best_d;
+}
+
+static void Lens_Linkage_SelectSpeeds(uint32_t iris_abs, uint32_t zoom_abs,
+                                      uint8_t *iris_speed, uint8_t *zoom_speed)
+{
+    if (linkage_speed_method == LINKAGE_SPEED_METHOD_PULSE_MATCH)
+    {
+        Lens_Linkage_SelectSpeedByPulseMatch(iris_abs, zoom_abs, iris_speed, zoom_speed);
+        return;
+    }
+
+    {
+        uint32_t max_abs = (iris_abs > zoom_abs) ? iris_abs : zoom_abs;
+        *iris_speed = Lens_Linkage_ScaleSpeed(iris_abs, max_abs);
+        *zoom_speed = Lens_Linkage_ScaleSpeed(zoom_abs, max_abs);
+    }
 }
 
 void Lens_Linkage_Action(void)
@@ -1175,26 +1347,44 @@ void Lens_Linkage_Action(void)
         return;
     }
 
-    // Move to the next step based on direction
-    linkage_cur_index += linkage_direction;
+    uint16_t next_index;
+#if LINKAGE_CONTINUOUS_MODE
+    next_index = Lens_Linkage_NextSegmentIndex();
+#else
+    next_index = (uint16_t)(linkage_cur_index + linkage_direction);
+#endif
 
-    uint16_t iris_target_pos = iris_compensate[linkage_cur_index];
-    uint16_t zoom_target_pos = zoom_compensate[linkage_cur_index];
+    uint16_t iris_target_pos = iris_compensate[next_index];
+    uint16_t zoom_target_pos = zoom_compensate[next_index];
 
-    int16_t iris_move_steps = iris_target_pos - abs(gIris_info.cur_step);
-    int16_t zoom_move_steps = zoom_target_pos - abs(gZoom_info.cur_step);
+    int32_t iris_move_steps = (int32_t)iris_target_pos - (int32_t)abs(gIris_info.cur_step);
+    int32_t zoom_move_steps = (int32_t)zoom_target_pos - (int32_t)abs(gZoom_info.cur_step);
+
+    uint32_t iris_abs = (uint32_t)abs((int)iris_move_steps);
+    uint32_t zoom_abs = (uint32_t)abs((int)zoom_move_steps);
+    uint8_t iris_speed = 0;
+    uint8_t zoom_speed = 0;
+    Lens_Linkage_SelectSpeeds(iris_abs, zoom_abs, &iris_speed, &zoom_speed);
+
+    linkage_const_speed_mode = 1;
+    linkage_const_speed_B = iris_speed;
+    linkage_const_speed_D = zoom_speed;
 
     // Move Iris
-    if (iris_move_steps != 0)
+    if (iris_abs != 0U)
     {
-        MS_Jog_Step_Move(IRIS_MOTOR, abs(iris_move_steps), (iris_move_steps > 0) ? IRIS_PI_HIGH_DIR : IRIS_PI_LOW_DIR);
-        // printf("DBG:Iris move steps: %d\r\n", iris_move_steps);
+        MS_Set_Target_Dir(IRIS_MOTOR_INTERFACE, (iris_move_steps > 0) ? IRIS_PI_HIGH_DIR : IRIS_PI_LOW_DIR);
+        MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, iris_speed);
+        MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, (uint16_t)ROUND_TO_8((int)iris_abs));
     }
 
     // Move Zoom
-    if (zoom_move_steps != 0)
+    if (zoom_abs != 0U)
     {
-        MS_Jog_Step_Move(ZOOM_MOTOR, abs(zoom_move_steps), (zoom_move_steps > 0) ? ZOOM_PI_HIGH_DIR : ZOOM_PI_LOW_DIR);
-        // printf("DBG:Zoom move steps: %d\r\n", zoom_move_steps);
+        MS_Set_Target_Dir(ZOOM_MOTOR_INTERFACE, (zoom_move_steps > 0) ? ZOOM_PI_HIGH_DIR : ZOOM_PI_LOW_DIR);
+        MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, zoom_speed);
+        MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, (uint16_t)ROUND_TO_8((int)zoom_abs));
     }
+
+    linkage_cur_index = next_index;
 }
