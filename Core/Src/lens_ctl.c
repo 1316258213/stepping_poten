@@ -104,19 +104,21 @@ void Lens_Ctrl_Init(void)
     gFocus_info.cur_step = 0;
     gFocus_info.cur_speed = 0;
     gFocus_info.cur_dir = FOCUS_PI_LOW_DIR;
-    gFocus_info.ctrl.task_state = 0;
+    //gFocus_info.ctrl.task_state = 0;
     gFocus_info.ctrl.task_id = LENS_TASK_FREE;
 
     gIris_info.cur_step = 0;
-    gIris_info.min_step = 0;
+    gIris_info.cur_speed = 0;
+    //gIris_info.min_step = 0;
     gIris_info.cur_dir = IRIS_PI_LOW_DIR;
-    gIris_info.ctrl.task_state = 0;
+    //gIris_info.ctrl.task_state = 0;
     gIris_info.ctrl.task_id = LENS_TASK_FREE;
 
     gZoom_info.cur_step = 0;
-    gZoom_info.min_step = 0;
+    gZoom_info.cur_speed = 0;
+    //gZoom_info.min_step = 0;
     gZoom_info.cur_dir = ZOOM_PI_LOW_DIR;
-    gZoom_info.ctrl.task_state = 0;
+    //gZoom_info.ctrl.task_state = 0;
     gZoom_info.ctrl.task_id = LENS_TASK_FREE;
 
     //if (calibration_flag == (int16_t)CALIBRATION_DONE_FLAG)

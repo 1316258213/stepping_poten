@@ -63,11 +63,11 @@ enum durability_action_mode
 
 typedef struct
 {
-    uint8_t mode;
-    uint8_t time; // In units of 10k times or hours
+    //uint8_t mode;
+    //uint8_t time; // In units of 10k times or hours
     uint8_t speed;
-    uint8_t inter_wait;  // Wait time at PI. Unit: 100ms
-    uint8_t period_wait; // Wait time at other end. Unit: 100ms
+    //uint8_t inter_wait;  // Wait time at PI. Unit: 100ms
+    //uint8_t period_wait; // Wait time at other end. Unit: 100ms
     uint32_t cnt;        // Total durability count
 } Durability_Action_T;
 
@@ -75,8 +75,8 @@ typedef struct
 {
     Ctrl_Info_T ctrl;
     int32_t cur_step;
-    uint16_t min_step;
-    uint16_t max_step;
+    //uint16_t min_step;
+    //uint16_t max_step;
     uint8_t action_state;
     uint16_t cur_speed;
     uint16_t max_speed;
@@ -90,8 +90,8 @@ typedef struct
 {
     Ctrl_Info_T ctrl;
     int16_t cur_step;
-    uint16_t min_step;
-    uint16_t max_step;
+    //uint16_t min_step;
+    //uint16_t max_step;
     uint8_t action_state;
     uint16_t cur_speed;
     uint16_t max_speed;
@@ -105,8 +105,8 @@ typedef struct
 {
     Ctrl_Info_T ctrl;
     int16_t cur_step;
-    uint16_t min_step;
-    uint16_t max_step;
+    //uint16_t min_step;
+    //uint16_t max_step;
     uint8_t action_state;
     uint16_t cur_speed;
     uint16_t max_speed;
