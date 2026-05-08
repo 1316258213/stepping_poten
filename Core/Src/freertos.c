@@ -271,7 +271,7 @@ void LensControlTask(void const *argument)
     {
         Lens_Control();
         Lens_Linkage_Action();
-        limit_detection();
+        //limit_detection();
         // Lens_Focus_Durability();
         // Lens_IrisZoom_Simple_Aging_Run();
         // MS41949_Set();

@@ -99,7 +99,7 @@ void Lens_Ctrl_Init(void)
     //ReadShortDataFromFlash(CALIBRATION_FLAG_ADDR, &calibration_flag, 1);
 
     //gFocus_info.durability.cnt = *(__IO uint32_t *)FOCUS_DURATION_CNT_ADDR;
-
+#if 0
     // Initialize motor status
     gFocus_info.cur_step = 0;
     gFocus_info.cur_speed = 0;
@@ -120,7 +120,7 @@ void Lens_Ctrl_Init(void)
     gZoom_info.cur_dir = ZOOM_PI_LOW_DIR;
     //gZoom_info.ctrl.task_state = 0;
     gZoom_info.ctrl.task_id = LENS_TASK_FREE;
-
+#endif
     //if (calibration_flag == (int16_t)CALIBRATION_DONE_FLAG)
     //{
         // printf("DBG:Calibration data found. Loading from flash.\r\n");
@@ -439,12 +439,12 @@ void Lens_Focus_Durability(void)
             if (Focus_PI_low_block_check()) // Focus到达了PI
             {
                 MS_Set_A_Stop();
-                printf("DBG:focus to high step_count %d\r\n", gFocus_info.cur_step);
+                //printf("DBG:focus to high step_count %d\r\n", gFocus_info.cur_step);
                 start_step_Acount = 0; // 暂停计时器3的步数计算
                 gFocus_info.action_state = 2;
                 focus_start_timer = 1; // 计时器4开始focus_time_cnt++
                 focus_time_cnt = 0;    // 计时器4计数
-                printf("DBG:Focus PI LOW triggered!\n");
+                printf("DBG:Aging Test: FOCUS stopped at LOW limit.\r\n");
             }
             break;
         case 2: // 等待，时间到后开始调头走
@@ -472,12 +472,12 @@ void Lens_Focus_Durability(void)
             if (Focus_PI_high_block_check()) // Focus到达了PI
             {
                 MS_Set_A_Stop();
-                printf("DBG:focus to high step_count %d\r\n", gFocus_info.cur_step);
+                //printf("DBG:focus to high step_count %d\r\n", gFocus_info.cur_step);
                 start_step_Acount = 0;
                 gFocus_info.action_state = 4;
                 focus_start_timer = 1;
                 focus_time_cnt = 0;
-                printf("DBG:Focus PI HIGH triggered!\r\n");
+                printf("DBG:Aging Test: FOCUS stopped at HIGH limit.\r\n");
             }
             break;
         case 4: // 等待 period_wait时间，然后掉头
@@ -913,6 +913,20 @@ void limit_detection(void)
     }
     else
         focus_high = 0;
+    if (Zoom_PI_low_block_check())
+    {
+        // printf("DBG:Zoom Low Trigger\r\n");
+        zoom_low = 1;
+    }
+    else
+        zoom_low = 0;
+    if (Zoom_PI_high_block_check())
+    {
+        // printf("DBG:Zoom High Trigger\r\n");
+        zoom_high = 1;
+    }
+    else
+        zoom_high = 0;
     if (Iris_PI_low_block_check()) {
         //printf("DBG:Iris Low Trigger\r\n");
         iris_low = 1;
@@ -925,20 +939,7 @@ void limit_detection(void)
     }
     else
         iris_high = 0;
-    if (Zoom_PI_low_block_check()) {
-        //printf("DBG:Zoom Low Trigger\r\n");
-        zoom_low = 1;
-    }
-    else
-        zoom_low = 0;
-    if (Zoom_PI_high_block_check()) {
-        //printf("DBG:Zoom High Trigger\r\n");
-        zoom_high = 1;
-    }
-    else
-        zoom_high = 0;
-    printf("DBG:Limit Status - Focus Low: %d, Focus High: %d, Iris Low: %d, Iris High: %d, Zoom Low: %d, Zoom High: %d\r\n",
-           focus_low, focus_high, iris_low, iris_high, zoom_low, zoom_high);
+    printf("DBG:Limit Status - Focus Low: %d, Focus High: %d, G03 Low: %d, G03 High: %d, G02 Low: %d, G02 High: %d\r\n",focus_low, focus_high, zoom_low, zoom_high, iris_low, iris_high);
 }
 
 void Lens_IrisZoom_Simple_Aging_Run(void)
@@ -955,6 +956,29 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
     static uint8_t state = AGE_INIT_FWD;
     static uint8_t iris_stopped = 0;
     static uint8_t zoom_stopped = 0;
+    static uint8_t last_state = 0xFF;
+    static uint32_t state_enter_tick = 0;
+    static uint32_t last_stuck_log_tick = 0;
+
+    uint32_t now_tick = HAL_GetTick();
+    if (state != last_state)
+    {
+        last_state = state;
+        state_enter_tick = now_tick;
+        last_stuck_log_tick = 0;
+    }
+    else if ((uint32_t)(now_tick - state_enter_tick) >= 30000U)
+    {
+        if (last_stuck_log_tick == 0U || (uint32_t)(now_tick - last_stuck_log_tick) >= 1000U)
+        {
+            last_stuck_log_tick = now_tick;
+            printf("WARN:Aging stuck state=%u elapsed=%lums iris_stop=%u zoom_stop=%u\r\n",
+                   (unsigned)state,
+                   (unsigned long)(now_tick - state_enter_tick),
+                   (unsigned)iris_stopped,
+                   (unsigned)zoom_stopped);
+        }
+    }
 
     switch (state)
     {
@@ -978,7 +1002,7 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
                 MS_Set_B_Stop();
                 iris_stopped = 1;
                 printf("DBG:Aging Test: IRIS stopped at LOW limit.\r\n");
-                printf("DBG:iris to high step_count %d\r\n", gIris_info.cur_step);
+                //printf("DBG:iris to high step_count %d\r\n", gIris_info.cur_step);
                 gIris_info.cur_step = 0;
             }
             if (!zoom_stopped && Zoom_PI_high_block_check())
@@ -986,7 +1010,7 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
                 MS_Set_D_Stop();
                 zoom_stopped = 1;
                 printf("DBG:Aging Test: ZOOM stopped at HIGH limit.\r\n");
-                printf("DBG:zoom to high step_count %d\r\n", gZoom_info.cur_step);
+                //printf("DBG:zoom to high step_count %d\r\n", gZoom_info.cur_step);
                 gZoom_info.cur_step = 0;
             }
             if (iris_stopped && zoom_stopped)
@@ -1027,7 +1051,7 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
                 MS_Set_B_Stop();
                 iris_stopped = 1;
                 printf("DBG:Aging Test: IRIS stopped at HIGH limit.\r\n");
-                printf("DBG:iris to high step_count %d\r\n", gIris_info.cur_step);
+                //printf("DBG:iris to high step_count %d\r\n", gIris_info.cur_step);
                 gIris_info.cur_step = 0;
             }
             if (!zoom_stopped && Zoom_PI_low_block_check())
@@ -1035,7 +1059,7 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
                 MS_Set_D_Stop();
                 zoom_stopped = 1;
                 printf("DBG:Aging Test: ZOOM stopped at LOW limit.\r\n");
-                printf("DBG:zoom to low step_count %d\r\n", gZoom_info.cur_step);
+                //printf("DBG:zoom to low step_count %d\r\n", gZoom_info.cur_step);
                 gZoom_info.cur_step = 0;
             }
             if (iris_stopped && zoom_stopped)

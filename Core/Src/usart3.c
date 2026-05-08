@@ -209,6 +209,7 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
                 //printf("DBG:CONTINUE_MOVE: motor=%d, dir=%d, speed=%d\r\n", target, cmd.cmd2, speed_pps);
                 break;
             case DURABILITY_ACTION:
+                Lens_Linkage_Reset();
                 // speed_pps = cmd.data2 * 10; // 数据传输时，速度值➗10了，现在×回来
                 // speed_level = speed_pps / 100;
                 // motor_durability_test_init(target, cmd.cmd2, cmd.data1, speed_level, cmd.data3, cmd.data4);
@@ -218,21 +219,23 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
                 break;
             case CNT_GET_ACTION:
                 motor_position_get();
+                limit_detection();
                 break;
             case SHUTTER_CTRL:
             {
                 // Requires extern or include for Spi_Write
+                Lens_Linkage_Reset();
                 if (cmd.cmd2)
                 {
-                    Spi_Write(0x2C, 0x06);
-                    HAL_Delay(100); // Replaced delay_ms with HAL_Delay
-                    Spi_Write(0x2C, 0x07);
+                    // Spi_Write(0x2C, 0x06);
+                    // HAL_Delay(100); // Replaced delay_ms with HAL_Delay
+                    // Spi_Write(0x2C, 0x07);
                 }
                 else
                 {
-                    Spi_Write(0x2C, 0x05);
-                    HAL_Delay(100); // Replaced delay_ms with HAL_Delay
-                    Spi_Write(0x2C, 0x07);
+                    // Spi_Write(0x2C, 0x05);
+                    // HAL_Delay(100); // Replaced delay_ms with HAL_Delay
+                    // Spi_Write(0x2C, 0x07);
                 }
                 break;
             }

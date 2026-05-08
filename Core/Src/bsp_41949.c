@@ -165,7 +165,7 @@ int8_t linkage_direction = 0; // 0: stop, 1: forward, -1: backward
  * Move by short index segments and assign per-axis speed by step ratio,
  * so both motors tend to reach each segment end at the same time.
  */
-#define LINKAGE_CONTINUOUS_MODE 1U
+#define LINKAGE_CONTINUOUS_MODE 0U
 #define LINKAGE_SEGMENT_SPAN 6U
 #define LINKAGE_SPEED_MIN 1U
 #define LINKAGE_SPEED_MAX 8U
@@ -187,6 +187,7 @@ volatile uint8_t new_vd_A_flg, new_vd_B_flg, new_vd_D_flg;
 volatile uint8_t motor_A_running_flg, motor_B_running_flg, motor_D_running_flg;
 uint8_t start_step_Acount, start_step_Bcount, start_step_Dcount;
 uint8_t motor_A_target_dir, motor_B_target_dir, motor_D_target_dir;
+static volatile uint8_t linkage_reset_pwm_lock = 0;
 
 void VF_A(void)
 {
@@ -788,7 +789,10 @@ void MS_Set_B_Run_Register(uint8_t psum, uint32_t speed)
 
     addr2A_value = speed;
 
-    Spi_Write(0x28, B_PWM); 
+    if (!linkage_reset_pwm_lock)
+    {
+        Spi_Write(0x28, B_PWM);
+    }
     Spi_Write(B_MOTOR_PARA_ADDR, addr29_value);
     Spi_Write(B_MOTOR_SPEED_ADDR, addr2A_value);
 }
@@ -967,7 +971,10 @@ void MS_Set_D_Run_Register(uint8_t psum, uint32_t speed)
 
     addr0A_value = speed;
 
-    Spi_Write(0x08, D_PWM);
+    if (!linkage_reset_pwm_lock)
+    {
+        Spi_Write(0x08, D_PWM);
+    }
     Spi_Write(D_MOTOR_PARA_ADDR, addr09_value);
     Spi_Write(D_MOTOR_SPEED_ADDR, addr0A_value);
 }
@@ -1173,47 +1180,76 @@ static uint16_t Interp_Compensate(const uint16_t *comp_table, const float *focal
 
 void Lens_Linkage_Reset(void)
 {
+    const uint32_t reset_wait_timeout_ms = 6000U;
+    linkage_reset_pwm_lock = 1;
+
     // --- IRIS Reset ---，向下
     MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, 10);
     MS_Set_Target_Dir(IRIS_MOTOR_INTERFACE, IRIS_PI_LOW_DIR);
     MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, 65535);
     MS_Set_B_Register(B_PSUM[10], B_INTCTB[10], IRIS_PI_LOW_DIR);
-    while (!Iris_PI_low_block_check())
-        ; // Wait until sensor is blocked
+    {
+        uint32_t t0 = HAL_GetTick();
+        while (!Iris_PI_low_block_check())
+        {
+            if ((HAL_GetTick() - t0) >= reset_wait_timeout_ms)
+            {
+                MS_Set_B_Stop();
+                break;
+            }
+            osDelay(1);
+        }
+    }
     MS_Set_B_Stop();
 #if 1
     MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, 5);
     MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, 65535); // Keep moving
     MS_Set_B_Register(B_PSUM[5], B_INTCTB[5], IRIS_PI_LOW_DIR);
-    Spi_Write(0x28, 0x4444);
+    Spi_Write(0x28, 0x6666);
     osDelay(750);   // Move for 2 seconds
     MS_Set_B_Stop(); // Stop motor
     osDelay(2000);  // Pause for 1 second
+    gIris_info.cur_step = 0;
 
     MS_Jog_Step_Move(IRIS_MOTOR, iris_compensate[0], IRIS_PI_HIGH_DIR);
     while (motor_B_running_flg)
-        MS41949_Run();
+    {
+        osDelay(1);
+    }
 #endif
     // --- ZOOM Reset ---，向上
     MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, 10);
     MS_Set_Target_Dir(ZOOM_MOTOR_INTERFACE, ZOOM_PI_LOW_DIR);
     MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, 65535);
     MS_Set_D_Register(D_PSUM[10], D_INTCTD[10], ZOOM_PI_LOW_DIR);
-    while (!Zoom_PI_low_block_check())
-        ;
+    {
+        uint32_t t0 = HAL_GetTick();
+        while (!Zoom_PI_low_block_check())
+        {
+            if ((HAL_GetTick() - t0) >= reset_wait_timeout_ms)
+            {
+                MS_Set_D_Stop();
+                break;
+            }
+            osDelay(1);
+        }
+    }
     MS_Set_D_Stop();
 #if 1
     MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, 5);
     MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, 65535);
     MS_Set_D_Register(D_PSUM[5], D_INTCTD[5], ZOOM_PI_LOW_DIR);
-    Spi_Write(0x08, 0x4444);
+    Spi_Write(0x08, 0x6666);
     osDelay(750);
     MS_Set_D_Stop();
     osDelay(2000);
+    gZoom_info.cur_step = 0;
 
     MS_Jog_Step_Move(ZOOM_MOTOR, zoom_compensate[0], ZOOM_PI_HIGH_DIR);
     while (motor_D_running_flg)
-        MS41949_Run();
+    {
+        osDelay(1);
+    }
 #endif
 
     MS_Set_A_Stop(); // Stop motor
@@ -1221,6 +1257,7 @@ void Lens_Linkage_Reset(void)
     linkage_cur_index = 0;
     linkage_target_index = 0;
     linkage_direction = 0;
+    linkage_reset_pwm_lock = 0;
 }
 
 void Lens_Linkage_Move_To(uint16_t target_index)
