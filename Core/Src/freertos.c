@@ -170,7 +170,6 @@ void LensControlTask(void const *argument)
 {
     /* USER CODE BEGIN LensControlTask */
     Lens_Ctrl_Init();
-    //Lens_Linkage_Reset();
     // motor_durability_test_init(FOCUS_MOTOR, 1, 0, 4, 0, 0);
     // motor_durability_test_init(IRIS_MOTOR, 1, 0, 4, 0, 0);
     // motor_durability_test_init(ZOOM_MOTOR, 1, 0, 4, 0, 0);
@@ -269,12 +268,11 @@ void LensControlTask(void const *argument)
 #else
         for (;;)
     {
-        Lens_Control();
-        Lens_Linkage_Action();
-        //limit_detection();
-        // Lens_Focus_Durability();
-        // Lens_IrisZoom_Simple_Aging_Run();
-        // MS41949_Set();
+        // Lens_Control();
+        // Lens_Linkage_Action();
+        Lens_Focus_Durability();
+        //Lens_IrisZoom_Simple_Aging_Run();
+        MS41949_Set();
         osDelay(1);
     }
 #endif

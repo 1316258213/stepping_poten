@@ -326,9 +326,9 @@ void MS41949_Rest(void)
 
 void MS41949_Int1(void)
 {
-    //Spi_Write(0x20, 0x3c0a);    // PWMMODE=28,PWMRES=1,35KHZ,DT1AB=a,3ms
+    Spi_Write(0x20, 0x3c0a);    // PWMMODE=28,PWMRES=1,35KHZ,DT1AB=a,3ms
     //Spi_Write(0x20, 0x390a);    // PWMMODE=25,PWMRES=1,40KHZ
-    Spi_Write(0x20, 0x310a);    // PWMMODE=17,PWMRES=1,60KHZ
+    //Spi_Write(0x20, 0x310a);    // PWMMODE=17,PWMRES=1,60KHZ
     //Spi_Write(0x22, 0x0003); // 设置A通道DT2延时设定为0x0002=>0.6ms
     Spi_Write(0x23, A_PWM); // PPWAα=占空比×(PWMMODEAB×8),1×17×8=136=0x88
     Spi_Write(0x24, addr24_value);
@@ -637,7 +637,7 @@ void MS_Set_A_Run_Register(uint8_t psum, uint32_t speed)
 #if 1
 void MS_Set_A_Register(uint8_t psum, uint32_t speed, uint8_t dir)
 {
-    //speed_level_A = gFocus_info.durability.speed;
+    speed_level_A = DURABILITY_SPEED;
     last_A_psum = psum;
     addr24_value &= 0xFF00;
     addr24_value += psum;
@@ -799,7 +799,7 @@ void MS_Set_B_Run_Register(uint8_t psum, uint32_t speed)
 #if 1
 void MS_Set_B_Register(uint8_t psum, uint32_t speed, uint8_t dir)
 {
-    //speed_level_B = gIris_info.durability.speed;
+    speed_level_B = DURABILITY_SPEED;
     last_B_psum = psum;
     addr29_value &= 0xFF00;
     addr29_value += psum;
@@ -1113,7 +1113,7 @@ void MS_Update_Lens_D_Ctrl(void)
 #if 1
 void MS_Set_D_Register(uint8_t psum, uint32_t speed, uint8_t dir)
 {
-    //speed_level_D = gZoom_info.durability.speed;
+    speed_level_D = DURABILITY_SPEED;
     last_D_psum = psum;
     addr09_value &= 0xFF00;
     addr09_value += psum;
@@ -1209,6 +1209,7 @@ void Lens_Linkage_Reset(void)
     osDelay(750);   // Move for 2 seconds
     MS_Set_B_Stop(); // Stop motor
     osDelay(2000);  // Pause for 1 second
+    Spi_Write(0x28, B_PWM);
     gIris_info.cur_step = 0;
 
     MS_Jog_Step_Move(IRIS_MOTOR, iris_compensate[0], IRIS_PI_HIGH_DIR);
@@ -1243,6 +1244,7 @@ void Lens_Linkage_Reset(void)
     osDelay(750);
     MS_Set_D_Stop();
     osDelay(2000);
+    Spi_Write(0x08, D_PWM);
     gZoom_info.cur_step = 0;
 
     MS_Jog_Step_Move(ZOOM_MOTOR, zoom_compensate[0], ZOOM_PI_HIGH_DIR);

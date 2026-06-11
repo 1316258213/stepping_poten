@@ -130,6 +130,8 @@ enum
     LENS_TASK_ZOOM_CALIBRATION
 };
 
+#define DURABILITY_SPEED 4
+
 // Extern globals
 extern Focus_data_t gFocus_info;
 extern IRIS_data_t gIris_info;

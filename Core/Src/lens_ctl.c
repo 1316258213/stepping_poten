@@ -8,7 +8,6 @@
 
 #define LIMIT_DET_INTERVAL_COUNT 1000 // ~1s based on measured ~50000 ≈ 100ms
 #define FOCUS_MOVE_INFINITY_STEP 65535
-#define DURABILITY_SPEED 4
 #define DURABILITY_STEP 65535
 
 Focus_data_t gFocus_info = {0};
@@ -98,7 +97,7 @@ void Lens_Ctrl_Init(void)
 
     //ReadShortDataFromFlash(CALIBRATION_FLAG_ADDR, &calibration_flag, 1);
 
-    //gFocus_info.durability.cnt = *(__IO uint32_t *)FOCUS_DURATION_CNT_ADDR;
+    gFocus_info.durability.cnt = *(__IO uint32_t *)FOCUS_DURATION_CNT_ADDR;
 #if 0
     // Initialize motor status
     gFocus_info.cur_step = 0;
@@ -439,7 +438,7 @@ void Lens_Focus_Durability(void)
             if (Focus_PI_low_block_check()) // Focus到达了PI
             {
                 MS_Set_A_Stop();
-                //printf("DBG:focus to high step_count %d\r\n", gFocus_info.cur_step);
+                printf("DBG:focus to high step_count %d\r\n", gFocus_info.cur_step);
                 start_step_Acount = 0; // 暂停计时器3的步数计算
                 gFocus_info.action_state = 2;
                 focus_start_timer = 1; // 计时器4开始focus_time_cnt++
@@ -472,7 +471,7 @@ void Lens_Focus_Durability(void)
             if (Focus_PI_high_block_check()) // Focus到达了PI
             {
                 MS_Set_A_Stop();
-                //printf("DBG:focus to high step_count %d\r\n", gFocus_info.cur_step);
+                printf("DBG:focus to high step_count %d\r\n", gFocus_info.cur_step);
                 start_step_Acount = 0;
                 gFocus_info.action_state = 4;
                 focus_start_timer = 1;
@@ -485,7 +484,7 @@ void Lens_Focus_Durability(void)
             {
                 gFocus_info.durability.cnt++;
                 focus_start_timer = 0;
-                // printf("DBG:Focus durability cnt:%d\r\n", gFocus_info.durability.cnt);
+                printf("DBG:Focus durability cnt:%d\r\n", gFocus_info.durability.cnt);
                 if (gFocus_info.durability.cnt % 100 == 0 &&
                     gFocus_info.durability.cnt != 0) // 每100次保存一次
                 {
@@ -896,9 +895,9 @@ void Lens_Zoom_Calibration(void)
 #endif
 void limit_detection(void)
 {
-    static uint32_t limit_det_counter = 0;
-    if (++limit_det_counter < LIMIT_DET_INTERVAL_COUNT) return;
-    limit_det_counter = 0;
+    // static uint32_t limit_det_counter = 0;
+    // if (++limit_det_counter < LIMIT_DET_INTERVAL_COUNT) return;
+    // limit_det_counter = 0;
     uint8_t focus_low,focus_high,iris_low,iris_high,zoom_low,zoom_high = 0;
 
     if (Focus_PI_low_block_check()) {
@@ -1001,7 +1000,7 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
             {
                 MS_Set_B_Stop();
                 iris_stopped = 1;
-                printf("DBG:Aging Test: IRIS stopped at LOW limit.\r\n");
+                printf("DBG:Aging Test: G02 stopped at LOW limit.\r\n");
                 //printf("DBG:iris to high step_count %d\r\n", gIris_info.cur_step);
                 gIris_info.cur_step = 0;
             }
@@ -1009,7 +1008,7 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
             {
                 MS_Set_D_Stop();
                 zoom_stopped = 1;
-                printf("DBG:Aging Test: ZOOM stopped at HIGH limit.\r\n");
+                printf("DBG:Aging Test: G03 stopped at HIGH limit.\r\n");
                 //printf("DBG:zoom to high step_count %d\r\n", gZoom_info.cur_step);
                 gZoom_info.cur_step = 0;
             }
@@ -1050,7 +1049,7 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
             {
                 MS_Set_B_Stop();
                 iris_stopped = 1;
-                printf("DBG:Aging Test: IRIS stopped at HIGH limit.\r\n");
+                printf("DBG:Aging Test: G02 stopped at HIGH limit.\r\n");
                 //printf("DBG:iris to high step_count %d\r\n", gIris_info.cur_step);
                 gIris_info.cur_step = 0;
             }
@@ -1058,7 +1057,7 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
             {
                 MS_Set_D_Stop();
                 zoom_stopped = 1;
-                printf("DBG:Aging Test: ZOOM stopped at LOW limit.\r\n");
+                printf("DBG:Aging Test: G03 stopped at LOW limit.\r\n");
                 //printf("DBG:zoom to low step_count %d\r\n", gZoom_info.cur_step);
                 gZoom_info.cur_step = 0;
             }
@@ -1077,6 +1076,12 @@ void Lens_IrisZoom_Simple_Aging_Run(void)
                 iris_start_timer = 0;
                 state = AGE_INIT_FWD; // 循环往复
                 // printf("DBG:Aging Test: Wait after REV complete, starting FWD.\n");
+                gZoom_info.durability.cnt++;
+                printf("DBG:GO2 GO3 durability cnt:%d\r\n", gZoom_info.durability.cnt);
+                if (gZoom_info.durability.cnt % 100 == 0 && gZoom_info.durability.cnt != 0) // 每100次保存一次
+                {
+                    WriteWordDataToFlash(ZOOM_DURATION_CNT_ADDR, gZoom_info.durability.cnt);
+                }
             }
             break;
     }

@@ -216,6 +216,7 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
                 break;
             case CNT_CLEAN_ACTION:
                 motor_cnt_clean(target);
+                motor_position_get();
                 break;
             case CNT_GET_ACTION:
                 motor_position_get();
