@@ -268,11 +268,11 @@ void LensControlTask(void const *argument)
 #else
         for (;;)
     {
-        // Lens_Control();
-        // Lens_Linkage_Action();
-        Lens_Focus_Durability();
+        Lens_Control();
+        Lens_Linkage_Action();
+        //Lens_Focus_Durability();
         //Lens_IrisZoom_Simple_Aging_Run();
-        MS41949_Set();
+        //MS41949_Set();
         osDelay(1);
     }
 #endif

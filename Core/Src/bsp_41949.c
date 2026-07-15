@@ -1202,11 +1202,11 @@ void Lens_Linkage_Reset(void)
     }
     MS_Set_B_Stop();
 #if 1
-    MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, 5);
+    MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, 6);
     MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, 65535); // Keep moving
-    MS_Set_B_Register(B_PSUM[5], B_INTCTB[5], IRIS_PI_LOW_DIR);
+    MS_Set_B_Register(B_PSUM[6], B_INTCTB[6], IRIS_PI_LOW_DIR);
     Spi_Write(0x28, 0x6666);
-    osDelay(750);   // Move for 2 seconds
+    osDelay(500);   // Move for 2 seconds
     MS_Set_B_Stop(); // Stop motor
     osDelay(2000);  // Pause for 1 second
     Spi_Write(0x28, B_PWM);
@@ -1237,11 +1237,11 @@ void Lens_Linkage_Reset(void)
     }
     MS_Set_D_Stop();
 #if 1
-    MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, 5);
+    MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, 6);
     MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, 65535);
-    MS_Set_D_Register(D_PSUM[5], D_INTCTD[5], ZOOM_PI_LOW_DIR);
+    MS_Set_D_Register(D_PSUM[6], D_INTCTD[6], ZOOM_PI_LOW_DIR);
     Spi_Write(0x08, 0x6666);
-    osDelay(750);
+    osDelay(500);
     MS_Set_D_Stop();
     osDelay(2000);
     Spi_Write(0x08, D_PWM);
