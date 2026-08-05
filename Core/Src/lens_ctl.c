@@ -95,6 +95,9 @@ void Lens_Ctrl_Init(void)
 
     MS41949_Init();
 
+    gFocus_info.max_speed = 7U;
+    gZoom_info.max_speed = 7U;
+
     //ReadShortDataFromFlash(CALIBRATION_FLAG_ADDR, &calibration_flag, 1);
 
     gFocus_info.durability.cnt = *(__IO uint32_t *)FOCUS_DURATION_CNT_ADDR;
@@ -192,21 +195,30 @@ void motor_continue_move(uint8_t motor, uint8_t action, uint16_t speed)
     {
         gFocus_info.ctrl.task_id = LENS_TASK_FOCUS_MANUAL_MOVE;
         gFocus_info.target_dir = action; // 0:CW, 1:CCW, 2:STOP
-        gFocus_info.max_speed = speed;
+        if (action != 2U && speed > 0U)
+        {
+            gFocus_info.max_speed = speed;
+        }
         gFocus_info.action_state = 0;
     }
     else if (motor == IRIS_MOTOR)
     {
         gIris_info.ctrl.task_id = LENS_TASK_IRIS_MANUAL_MOVE;
         gIris_info.target_dir = action; 
-        gIris_info.max_speed = speed;   
+        if (action != 2U && speed > 0U)
+        {
+            gIris_info.max_speed = speed;
+        }
         gIris_info.action_state = 0;
     }
     else
     {
         gZoom_info.ctrl.task_id = LENS_TASK_ZOOM_MANUAL_MOVE;
         gZoom_info.target_dir = action; 
-        gZoom_info.max_speed = speed;   
+        if (action != 2U && speed > 0U)
+        {
+            gZoom_info.max_speed = speed;
+        }
         gZoom_info.action_state = 0;
     }
 }
@@ -362,9 +374,32 @@ void Lens_Control(void)
     }
     else
     {
+        /* 持续转动步数补充：低于阈值时重新填满，防止有限步数走完后意外停止 */
+        if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_MANUAL_MOVE
+            && gFocus_info.target_dir != 2U
+            && A_remain_step > 0U
+            && A_remain_step < 2000U)
+        {
+            MS_Set_Remain_Step(FOCUS_MOTOR_INTERFACE, FOCUS_MOVE_INFINITY_STEP);
+        }
+        if (gIris_info.ctrl.task_id == LENS_TASK_IRIS_MANUAL_MOVE
+            && gIris_info.target_dir != 2U
+            && B_remain_step > 0U
+            && B_remain_step < 2000U)
+        {
+            MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, 0xFFFFU);
+        }
+        if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_MANUAL_MOVE
+            && gZoom_info.target_dir != 2U
+            && D_remain_step > 0U
+            && D_remain_step < 2000U)
+        {
+            MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, 0xFFFFU);
+        }
+
         MS41949_Run();
     }
-
+#if 0
     // 检测电机停止事件并上报位置
     {
         static uint8_t last_start_step_Acount = 0;
@@ -381,6 +416,7 @@ void Lens_Control(void)
         last_start_step_Bcount = start_step_Bcount;
         last_start_step_Dcount = start_step_Dcount;
     }
+        #endif
 }
 
 void Lens_Manual_Focus_move(void)

@@ -3,9 +3,9 @@
     <Tool>
         <Name>linker</Name>
         <Parent>
-            <Path>E:\program\freertos\stepping\EWARM\stepping\Exe\stepping.out</Path>
+            <Path>E:\program\freertos\backup\stepping\EWARM\stepping\Exe\stepping.out</Path>
             <Output>
-                <Path>E:\program\freertos\stepping\EWARM\stepping\List\stepping.map</Path>
+                <Path>E:\program\freertos\backup\stepping\EWARM\stepping\List\stepping.map</Path>
             </Output>
         </Parent>
     </Tool>

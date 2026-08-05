@@ -189,6 +189,11 @@ uint8_t start_step_Acount, start_step_Bcount, start_step_Dcount;
 uint8_t motor_A_target_dir, motor_B_target_dir, motor_D_target_dir;
 static volatile uint8_t linkage_reset_pwm_lock = 0;
 
+/* Jog step speed save/restore: saved when jog starts, restored when motor fully stops. */
+static uint8_t jog_saved_speed_A = 0;
+static uint8_t jog_saved_speed_B = 0;
+static uint8_t jog_saved_speed_D = 0;
+
 void VF_A(void)
 {
     VF_Pulse(VF_A_GPIO_Port, VF_A_Pin);
@@ -348,6 +353,13 @@ void MS41949_Int1(void)
     VFB_IRQ();
     VFD_IRQ();
     HAL_Delay(100);
+
+    MS_Set_A_Stop();
+    MS_Set_B_Stop();
+    MS_Set_D_Stop();
+    VFA_IRQ();
+    VFB_IRQ();
+    VFD_IRQ();
     //ms_param_install_flag = 1;
 
 #if 0
@@ -711,6 +723,12 @@ void MS_Update_Lens_A_Ctrl(void)
         {
             MS_Set_A_Stop();
             start_step_Acount = 0;
+            if (jog_saved_speed_A != 0)
+            {
+                gFocus_info.max_speed = jog_saved_speed_A;
+                gFocus_info.ctrl.task_id = LENS_TASK_FREE;
+                jog_saved_speed_A = 0;
+            }
             return;
         }
         else
@@ -902,6 +920,12 @@ void MS_Update_Lens_B_Ctrl(void)
         {
             MS_Set_B_Stop();
             start_step_Bcount = 0;
+            if (jog_saved_speed_B != 0)
+            {
+                gIris_info.max_speed = jog_saved_speed_B;
+                gIris_info.ctrl.task_id = LENS_TASK_FREE;
+                jog_saved_speed_B = 0;
+            }
             return;
         }
         else
@@ -1060,6 +1084,12 @@ void MS_Update_Lens_D_Ctrl(void)
         {
             MS_Set_D_Stop();
             start_step_Dcount = 0;
+            if (jog_saved_speed_D != 0)
+            {
+                gZoom_info.max_speed = jog_saved_speed_D;
+                gZoom_info.ctrl.task_id = LENS_TASK_FREE;
+                jog_saved_speed_D = 0;
+            }
             return;
         }
         else
@@ -1143,18 +1173,24 @@ void MS_Jog_Step_Move(uint8_t motor, uint16_t step, uint8_t dir)
 
     if (motor == ZOOM_MOTOR)
     {
+        jog_saved_speed_D = gZoom_info.max_speed;
+        gZoom_info.ctrl.task_id = LENS_TASK_ZOOM_JOG_MOVE;
         MS_Set_Target_Dir(ZOOM_MOTOR_INTERFACE, dir);
         MS_Set_Max_Speed(ZOOM_MOTOR_INTERFACE, 1); // 设置为最低速度
         MS_Set_Remain_Step(ZOOM_MOTOR_INTERFACE, pulses);
     }
     else if (motor == FOCUS_MOTOR)
     {
+        jog_saved_speed_A = gFocus_info.max_speed;
+        gFocus_info.ctrl.task_id = LENS_TASK_FOCUS_JOG_MOVE;
         MS_Set_Target_Dir(FOCUS_MOTOR_INTERFACE, dir);
         MS_Set_Max_Speed(FOCUS_MOTOR_INTERFACE, 1); // 设置为最低速度
         MS_Set_Remain_Step(FOCUS_MOTOR_INTERFACE, pulses);
     }
     else if (motor == IRIS_MOTOR)
     {
+        jog_saved_speed_B = gIris_info.max_speed;
+        gIris_info.ctrl.task_id = LENS_TASK_IRIS_JOG_MOVE;
         MS_Set_Target_Dir(IRIS_MOTOR_INTERFACE, dir);
         MS_Set_Max_Speed(IRIS_MOTOR_INTERFACE, 1); // 设置为最低速度
         MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, pulses);

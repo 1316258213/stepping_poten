@@ -20,6 +20,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "usart.h"
 #include "usart1.h"
+#include "usart2.h"
 #include "usart3.h"
 #include <stdio.h>
 

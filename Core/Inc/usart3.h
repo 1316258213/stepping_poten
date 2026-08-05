@@ -5,20 +5,23 @@
 #include <stdint.h>
 
 #define USART3_RX_BUF_SIZE 256
-#define USART3_FRAME_LEN 8
+#define USART3_FRAME_LEN 7
 #define USART3_FRAME_QUEUE_SIZE 8
+
+/* Protocol address map (expandable). */
+#define USART3_PROTO_ADDR_BROADCAST 0x00U
+#define USART3_PROTO_ADDR_LOCAL     0x02U
 
 #include "cmsis_os.h"
 
 // Define command structure for easier parsing
 typedef struct
 {
+    uint8_t addr;
     uint8_t cmd1;
     uint8_t cmd2;
     uint8_t data1;
     uint8_t data2;
-    uint8_t data3;
-    uint8_t data4;
 } PrivateCmd_t;
 
 typedef struct

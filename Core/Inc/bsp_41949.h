@@ -44,6 +44,9 @@ extern volatile uint8_t new_vd_D_flg;
 extern volatile uint8_t motor_A_running_flg;
 extern volatile uint8_t motor_B_running_flg;
 extern volatile uint8_t motor_D_running_flg;
+extern volatile uint16_t A_remain_step;
+extern volatile uint16_t B_remain_step;
+extern volatile uint16_t D_remain_step;
 
 // Function Prototypes
 void MS41949_Init(void);

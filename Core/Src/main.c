@@ -25,6 +25,7 @@
 #include "spi.h"
 #include "tim.h"
 #include "usart.h"
+#include "usart2.h"
 #include "usart3.h"
 #include "usart1.h"
 #include "stdio.h"
@@ -105,13 +106,17 @@ int main(void)
   MX_SPI1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  USART3_Parser_Init();
   USART1_Parser_Init();
   DWT_Init();
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in freertos.c) */
   MX_FREERTOS_Init();
+
+  /* USER CODE BEGIN RTOS_INIT */
+  USART2_Parser_Init();
+  USART3_Parser_Init();
+  /* USER CODE END RTOS_INIT */
 
   /* Start scheduler */
   osKernelStart();

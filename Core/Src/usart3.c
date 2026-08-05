@@ -91,8 +91,16 @@ void USART3_Parser_Init(void)
 // -------------------------------------------------------------------------
 void USART3_TaskLoop(void)
 {
-    // 等待队列消息 (阻塞等待)
-    osEvent evt = osMessageGet(usart3FrameQueueHandle, osWaitForever);
+    if (usart3FrameQueueHandle == NULL)
+    {
+        usart3FrameQueueHandle = osMessageCreate(osMessageQ(usart3FrameQueue), NULL);
+        if (usart3FrameQueueHandle == NULL)
+        {
+            return;
+        }
+    }
+
+    osEvent evt = osMessageGet(usart3FrameQueueHandle, 0);
     
     if (evt.status == osEventMessage)
     {
@@ -125,202 +133,239 @@ void USART3_RxCpltCallback(UART_HandleTypeDef *huart)
 // 数据帧提取与协议校验（“环形缓冲区”处理）
 void USART3_ProcessRxData(void)
 {
-    // 优化：每次只处理一帧或推进一次tail，减少中断耗时
-    uint16_t head = usart3_rx_head;
-    uint16_t tail = usart3_rx_tail;
-    uint16_t used = (head >= tail) ? (head - tail) : (USART3_RX_BUF_SIZE - tail + head);
-    if (used < USART3_FRAME_LEN)
-        return;
-    uint16_t idx = tail;
-    
-    // New Protocol: Header 0xFF, Checksum at byte 7 = (sum(byte 1..6) % 0x100)
-    if (usart3_rx_buf[idx] == 0xFF)
+    // 每次尽量提取一帧；校验失败时tail推进1字节，持续重同步
+    while (1)
     {
-        uint16_t sum = 0;
-        // Calculate checksum for bytes 1 to 6
-        for (uint16_t j = 1; j < 7; j++) 
+        uint16_t head = usart3_rx_head;
+        uint16_t tail = usart3_rx_tail;
+        uint16_t used = (head >= tail) ? (head - tail) : (USART3_RX_BUF_SIZE - tail + head);
+        if (used < USART3_FRAME_LEN)
         {
-            sum += usart3_rx_buf[(idx + j) % USART3_RX_BUF_SIZE];
-        }
-        
-        // Byte 7 is checksum
-        if (usart3_rx_buf[(idx + 7) % USART3_RX_BUF_SIZE] == (uint8_t)(sum % 0x100))
-        {
-            int bufidx = -1;
-            for (int i = 0; i < USART3_FRAME_QUEUE_SIZE; i++)
-            {
-                if (usart3FrameUsed[i] == 0)
-                {
-                    bufidx = i;
-                    break;
-                }
-            }
-            if (bufidx >= 0)
-            {
-                // Copy frame (8 bytes)
-                for (uint16_t k = 0; k < USART3_FRAME_LEN; k++)
-                    usart3FrameBuf[bufidx].frame[k] = usart3_rx_buf[(idx + k) % USART3_RX_BUF_SIZE];
-                usart3FrameBuf[bufidx].len = USART3_FRAME_LEN;
-                usart3FrameUsed[bufidx] = 1;
-                osMessagePut(usart3FrameQueueHandle, bufidx, 0);
-            }
-            usart3_rx_tail = (usart3_rx_tail + USART3_FRAME_LEN) % USART3_RX_BUF_SIZE;
             return;
         }
+
+        uint16_t idx = tail;
+        if (usart3_rx_buf[idx] != 0xFF)
+        {
+            usart3_rx_tail = (usart3_rx_tail + 1U) % USART3_RX_BUF_SIZE;
+            continue;
+        }
+
+        // New Protocol: 0xFF addr cmd1 cmd2 data1 data2 check
+        // check = (addr + cmd1 + cmd2 + data1 + data2) % 0x100
+        {
+            uint16_t sum = 0;
+            for (uint16_t j = 1; j <= 5; j++)
+            {
+                sum += usart3_rx_buf[(idx + j) % USART3_RX_BUF_SIZE];
+            }
+
+            if (usart3_rx_buf[(idx + 6) % USART3_RX_BUF_SIZE] == (uint8_t)(sum & 0xFFU))
+            {
+                int bufidx = -1;
+                for (int i = 0; i < USART3_FRAME_QUEUE_SIZE; i++)
+                {
+                    if (usart3FrameUsed[i] == 0)
+                    {
+                        bufidx = i;
+                        break;
+                    }
+                }
+                if (bufidx >= 0)
+                {
+                    for (uint16_t k = 0; k < USART3_FRAME_LEN; k++)
+                    {
+                        usart3FrameBuf[bufidx].frame[k] = usart3_rx_buf[(idx + k) % USART3_RX_BUF_SIZE];
+                    }
+                    usart3FrameBuf[bufidx].len = USART3_FRAME_LEN;
+                    usart3FrameUsed[bufidx] = 1;
+                    if (usart3FrameQueueHandle != NULL)
+                    {
+                        osMessagePut(usart3FrameQueueHandle, (uint32_t)bufidx, 0);
+                    }
+                }
+                usart3_rx_tail = (usart3_rx_tail + USART3_FRAME_LEN) % USART3_RX_BUF_SIZE;
+                return;
+            }
+        }
+
+        usart3_rx_tail = (usart3_rx_tail + 1U) % USART3_RX_BUF_SIZE;
     }
 }
-    // If header not found or checksum failed, remove one byte and search again
 
 /* 
  * Execute the command buffer.
- * buffer expected to be the full 8-byte frame starting with 0xFF.
+ * buffer expected to be the full 7-byte frame starting with 0xFF.
  * The payload is at offset 1.
  */
 void USART3_ExecuteCommand(uint8_t *frame_buffer)
 {
     PrivateCmd_t cmd;
-    
-    /* Copy only the payload: cmd1, cmd2, data1..data4 (6 bytes).
-     * frame_buffer[0] is header (0xFF), checksum is at [7]. 
+    uint16_t speed_pps;
+    uint16_t speed_level;
+
+    /* frame_buffer format:
+     * [0]=0xFF [1]=addr [2]=cmd1 [3]=cmd2 [4]=data1 [5]=data2 [6]=check
      */
-    memcpy(&cmd, &frame_buffer[1], sizeof(cmd));
-    
-    uint8_t target = cmd.cmd1 >> 5;        // 0x42>>5=0x02，0x46>>5=0x02
-    uint8_t action_type = cmd.cmd1 & 0x1F; // 0x42&0x1F=0x02，0x46&0x1F=0x06
+    cmd.addr = frame_buffer[1];
+    cmd.cmd1 = frame_buffer[2];
+    cmd.cmd2 = frame_buffer[3];
+    cmd.data1 = frame_buffer[4];
+    cmd.data2 = frame_buffer[5];
 
-    // Note: Constants ZOOM_MOTOR, FOCUS_MOTOR, IRIS_MOTOR etc. must be defined in motor.h
-    // Constants JOG_MOVE, CONTINUE_MOVE etc. must be defined in motor.h
-
-    if (target == ZOOM_MOTOR || target == FOCUS_MOTOR || target == IRIS_MOTOR)
+    // 地址匹配：支持本机地址和广播地址，后续可扩展
+    if (cmd.addr != USART3_PROTO_ADDR_LOCAL && cmd.addr != USART3_PROTO_ADDR_BROADCAST)
     {
-        uint16_t speed_pps;   // 如 600，1000pps
-        uint16_t speed_level; // 600 -> 5, 1000 -> 9
-        switch (action_type)
+        return;
+    }
+
+    // 全电机停止: FF 01 00 00 00 00 CHECK
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x00 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    {
+        motor_continue_move(ZOOM_MOTOR, 2, 0);
+        motor_continue_move(FOCUS_MOTOR, 2, 0);
+        motor_continue_move(IRIS_MOTOR, 2, 0);
+        return;
+    }
+
+    // zoom速度设置: FF 01 00 25 speedH speedL CHECK
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x25)
+    {
+        speed_pps = (uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2);
+        // 速度档位沿用现有映射：pps/100，最低限制为1
+        speed_level = (uint16_t)(speed_pps / 100U);
+        if (speed_level == 0U)
         {
-            case JOG_MOVE: // 点动
-                speed_pps = (cmd.data2 << 16) | (cmd.data3 << 8) | cmd.data4;
-                MS_Jog_Step_Move(target, speed_pps, cmd.cmd2);
-                //printf("DBG:JOG_MOVE: motor=%d, dir=%d, step=%d\r\n", target, cmd.cmd2, speed_pps);
-                break;
-            case CONTINUE_MOVE:                            // 连续移动
-                speed_pps = (cmd.data1 * 256 + cmd.data2); // 数据传输时，速度值➗256了，现在×回来
-                speed_level = speed_pps / 100;
-                motor_continue_move(target, cmd.cmd2, speed_level); // speed_pps / 100
-                //printf("DBG:CONTINUE_MOVE: motor=%d, dir=%d, speed=%d\r\n", target, cmd.cmd2, speed_pps);
-                break;
-            case DURABILITY_ACTION:
-                Lens_Linkage_Reset();
-                // speed_pps = cmd.data2 * 10; // 数据传输时，速度值➗10了，现在×回来
-                // speed_level = speed_pps / 100;
-                // motor_durability_test_init(target, cmd.cmd2, cmd.data1, speed_level, cmd.data3, cmd.data4);
-                break;
-            case CNT_CLEAN_ACTION:
-                motor_cnt_clean(target);
-                motor_position_get();
-                break;
-            case CNT_GET_ACTION:
-                motor_position_get();
-                limit_detection();
-                break;
-            case SHUTTER_CTRL:
-            {
-                // Requires extern or include for Spi_Write
-                Lens_Linkage_Reset();
-                if (cmd.cmd2)
-                {
-                    // Spi_Write(0x2C, 0x06);
-                    // HAL_Delay(100); // Replaced delay_ms with HAL_Delay
-                    // Spi_Write(0x2C, 0x07);
-                }
-                else
-                {
-                    // Spi_Write(0x2C, 0x05);
-                    // HAL_Delay(100); // Replaced delay_ms with HAL_Delay
-                    // Spi_Write(0x2C, 0x07);
-                }
-                break;
-            }
-            case SINGLE_ACTION: 
-            {
-                // Data1..Data4 (4 bytes) encode a float target focal length in big-endian order
-                unsigned char fb[4];
-                fb[0] = cmd.data4; // LSB
-                fb[1] = cmd.data3;
-                fb[2] = cmd.data2;
-                fb[3] = cmd.data1; // MSB
-                float target_focal;
-                memcpy(&target_focal, fb, sizeof(target_focal));
-                
-                Lens_Linkage_Move_To_Focal(target_focal);
-                printf("DBG:Move to focal length: %.2f\r\n", target_focal);
-                break;
-            }
-            case PRESET_ACTION:
-            {
-                // cmd.cmd2 == 1 => iris, == 2 => zoom
-                uint32_t u = ((uint32_t)cmd.data1 << 24) | ((uint32_t)cmd.data2 << 16) | ((uint32_t)cmd.data3 << 8) | ((uint32_t)cmd.data4);
-                float v;
-                memcpy(&v, &u, sizeof(v));
-                // multiply by 400 and truncate to integer (drop fraction)
-                int delta = (int)(v * 400.0f);
-                if (delta < 0) delta = 0;
-                printf("DBG:PRESET_ACTION: cmd2=%d, float=%.3f, delta=%d\r\n", cmd.cmd2, v, delta);
-                if (cmd.cmd2 == 1) // iris
-                {
-                    // Requires IRIS_DELTA_ADDR, IRIS_COMPENSATE_ARRAY_SIZE, etc.
-                    int16_t d = (int16_t)delta;
-                    WriteShortDataToFlash(IRIS_DELTA_ADDR, &d, 1);
-                    // update runtime compensate based on base
-                    for (size_t i = 0; i < IRIS_COMPENSATE_ARRAY_SIZE; ++i)
-                    {
-                        int newv = (int)iris_compensate_base[i] - d;
-                        if (newv < 0)
-                            newv = 0;
-                        // round to nearest multiple of 8
-                        #ifdef ROUND_TO_8
-                        newv = ROUND_TO_8(newv);
-                        #endif
-                        iris_compensate[i] = (uint16_t)newv;
-                    }
-                    WriteWordDataToFlash(CALIBRATION_FLAG_ADDR, CALIBRATION_DONE_FLAG);
-                    printf("DBG:Iris delta saved and applied: %d\r\n", d);
-                }
-                else if (cmd.cmd2 == 2) // zoom
-                {
-                    int16_t d = (int16_t)delta;
-                    WriteShortDataToFlash(ZOOM_DELTA_ADDR, &d, 1);
-                    for (size_t i = 0; i < ZOOM_COMPENSATE_ARRAY_SIZE; ++i)
-                    {
-                        int newv = (int)zoom_compensate_base[i] - d;
-                        if (newv < 0)
-                            newv = 0;
-                        #ifdef ROUND_TO_8
-                        newv = ROUND_TO_8(newv);
-                        #endif
-                        zoom_compensate[i] = (uint16_t)newv;
-                    }
-                    WriteWordDataToFlash(CALIBRATION_FLAG_ADDR, CALIBRATION_DONE_FLAG);
-                    printf("DBG:Zoom delta saved and applied: %d\r\n", d);
-                }
-                break;
-            }
-            case POSITION_MOVE:
-            {
-                if (cmd.cmd2 == 1)
-                {
-                    Lens_Linkage_Move_To(IRIS_COMPENSATE_ARRAY_SIZE - 1);
-                    printf("DBG:max = %d", IRIS_COMPENSATE_ARRAY_SIZE);
-                }
-                else if(cmd.cmd2 == 2)
-                {
-                    Lens_Linkage_Move_To(0); // 反向移动到数组开头
-                }
-                else
-                {
-                    Lens_Linkage_Stop(); // 暂停移动
-                }
-                break;
-            }
+            speed_level = 1U;
         }
+        if (speed_level > 15U)
+        {
+            speed_level = 15U;
+        }
+        gZoom_info.max_speed = speed_level;
+        return;
+    }
+
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x27)
+    {
+        speed_pps = (uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2);
+        // 速度档位沿用现有映射：pps/100，最低限制为1
+        speed_level = (uint16_t)(speed_pps / 100U);
+        if (speed_level == 0U)
+        {
+            speed_level = 1U;
+        }
+        if (speed_level > 15U)
+        {
+            speed_level = 15U;
+        }
+        gFocus_info.max_speed = speed_level;
+        return;
+    }
+
+    // zoom正转: FF 01 00 20 00 00 CHECK
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x20 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    {
+        if (gZoom_info.max_speed == 0U)
+        {
+            gZoom_info.max_speed = 1U;
+        }
+        motor_continue_move(ZOOM_MOTOR, 0, gZoom_info.max_speed);
+        return;
+    }
+
+    // zoom反转: FF 01 00 40 00 00 CHECK
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x40 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    {
+        if (gZoom_info.max_speed == 0U)
+        {
+            gZoom_info.max_speed = 1U;
+        }
+        motor_continue_move(ZOOM_MOTOR, 1, gZoom_info.max_speed);
+        return;
+    }
+
+    // focus正转: FF 01 01 00 00 00 CHECK
+    if (cmd.cmd1 == 0x01 && cmd.cmd2 == 0x00 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    {
+        if (gFocus_info.max_speed == 0U)
+        {
+            gFocus_info.max_speed = 1U;
+        }
+        motor_continue_move(FOCUS_MOTOR, 0, gFocus_info.max_speed);
+        return;
+    }
+
+    // focus反转: FF 01 00 80 00 00 CHECK
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x80 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    {
+        if (gFocus_info.max_speed == 0U)
+        {
+            gFocus_info.max_speed = 1U;
+        }
+        motor_continue_move(FOCUS_MOTOR, 1, gFocus_info.max_speed);
+        return;
+    }
+#if 0
+    // 获取计数: FF 01 64 01 00 01 CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x01 && cmd.data1 == 0x00 && cmd.data2 == 0x01)
+    {
+        motor_position_get();
+        limit_detection();
+        return;
+    }
+
+    // 清零计数: FF 01 64 01 00 04 CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x01 && cmd.data1 == 0x00 && cmd.data2 == 0x04)
+    {
+        motor_cnt_clean(ZOOM_MOTOR);
+        motor_cnt_clean(FOCUS_MOTOR);
+        motor_cnt_clean(IRIS_MOTOR);
+        motor_position_get();
+        return;
+    }
+#endif
+    // zoom正转小步走: FF ADDR 64 17 stepH stepL CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x17)
+    {
+        uint16_t step = ((uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2)) * 8;
+        if (step > 0U)
+        {
+            MS_Jog_Step_Move(ZOOM_MOTOR, step, ZOOM_MOVE_MIN_DIR);
+        }
+        return;
+    }
+
+    // zoom反转小步走: FF ADDR 64 19 stepH stepL CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x19)
+    {
+        uint16_t step = ((uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2)) * 8;
+        if (step > 0U)
+        {
+            MS_Jog_Step_Move(ZOOM_MOTOR, step, ZOOM_MOVE_MAX_DIR);
+        }
+        return;
+    }
+
+    // focus正转小步走: FF ADDR 64 21 stepH stepL CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x21)
+    {
+        uint16_t step = ((uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2)) * 8;
+        if (step > 0U)
+        {
+            MS_Jog_Step_Move(FOCUS_MOTOR, step, FOCUS_MOVE_MIN_DIR);
+        }
+        return;
+    }
+
+    // focus反转小步走: FF ADDR 64 23 stepH stepL CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x23)
+    {
+        uint16_t step = ((uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2)) * 8;
+        if (step > 0U)
+        {
+            MS_Jog_Step_Move(FOCUS_MOTOR, step, FOCUS_MOVE_MAX_DIR);
+        }
+        return;
     }
 }

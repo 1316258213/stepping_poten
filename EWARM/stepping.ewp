@@ -1163,6 +1163,9 @@
                     <name>$PROJ_DIR$\..\Core\Src\usart1.c</name>
                 </file>
                 <file>
+                    <name>$PROJ_DIR$\..\Core\Src\usart2.c</name>
+                </file>
+                <file>
                     <name>$PROJ_DIR$\..\Core\Src\usart3.c</name>
                 </file>
             </group>

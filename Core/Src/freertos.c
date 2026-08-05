@@ -22,6 +22,7 @@
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
+#include "usart2.h"
 #include "usart3.h"
 
 /* Private includes ----------------------------------------------------------*/
@@ -50,6 +51,8 @@
 #define LENS_PROFILE_PRINTF_PERIOD_MS 100U
 /* Print detail breakdown if exec_us >= threshold */
 #define LENS_PROFILE_SPIKE_US 500U
+/* Lens control periodic fallback when there is no external event. */
+#define LENS_CONTROL_FALLBACK_MS 1U
 #endif
 
 /* USER CODE END PD */
@@ -105,6 +108,14 @@ __weak unsigned long getRunTimeCounterValue(void)
 {
 return 0;
 }
+
+void LensControl_RequestRun(void)
+{
+    if (Lens_ControlHandle != NULL)
+    {
+        xTaskNotifyGive((TaskHandle_t)Lens_ControlHandle);
+    }
+}
 /* USER CODE END 1 */
 
 /* USER CODE BEGIN GET_IDLE_TASK_MEMORY */
@@ -148,12 +159,12 @@ void MX_FREERTOS_Init(void) {
 
   /* Create the thread(s) */
   /* definition and creation of LensControl */
-  osThreadDef(LensControl, LensControlTask, osPriorityNormal, 0, 128);
+    osThreadDef(LensControl, LensControlTask, osPriorityAboveNormal, 0, 128);
   Lens_ControlHandle = osThreadCreate(osThread(LensControl), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
-  osThreadDef(usart3_frame, StartUsart3FrameTask, osPriorityNormal, 0, 128);
+    osThreadDef(usart3_frame, StartUsart3FrameTask, osPriorityNormal, 0, 128);
   usart3_frameHandle = osThreadCreate(osThread(usart3_frame), NULL);
   /* USER CODE END RTOS_THREADS */
 
@@ -266,14 +277,17 @@ void LensControlTask(void const *argument)
         osDelay(1);
     }
 #else
-        for (;;)
+    for (;;)
     {
+        /* Event-driven first: wake immediately on command notify.
+         * Fallback timeout keeps legacy 1ms periodic behavior.
+         */
+        (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(LENS_CONTROL_FALLBACK_MS));
         Lens_Control();
         Lens_Linkage_Action();
         //Lens_Focus_Durability();
         //Lens_IrisZoom_Simple_Aging_Run();
         //MS41949_Set();
-        osDelay(1);
     }
 #endif
     /* USER CODE END LensControlTask */
@@ -287,8 +301,9 @@ void StartUsart3FrameTask(void const *argument)
     /* Infinite loop */
     for (;;)
     {
-        // 这里会阻塞等待串口消息，收到一条处理一条
+        USART2_TaskLoop();
         USART3_TaskLoop();
+        osDelay(1);
     }
     /* USER CODE END StartUsart3FrameTask */
 }
