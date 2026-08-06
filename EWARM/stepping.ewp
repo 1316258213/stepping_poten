@@ -1118,6 +1118,9 @@
             <group>
                 <name>Core</name>
                 <file>
+                    <name>$PROJ_DIR$\..\Core\Src\adc.c</name>
+                </file>
+                <file>
                     <name>$PROJ_DIR$\..\Core\Src\bsp_41949.c</name>
                 </file>
                 <file>

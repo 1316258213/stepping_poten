@@ -1,10 +1,13 @@
 #include "usart3.h"
+#include "adc.h"
+#include "usart2.h"
 #include "bsp_41949.h"
 #include "flash.h"
 #include "lens_ctl.h"
 #include "spi.h"
 #include <stdio.h>
 #include <string.h>
+#include "usart.h"
 
 #include <LowLevelIOInterface.h>
 int iar9x_putc(int x);
@@ -194,6 +197,24 @@ void USART3_ProcessRxData(void)
 }
 
 /* 
+ * 发送 ADC 值回复帧: FF Addr 64 cmd2 Data_H Data_L CHECK
+ */
+static void usart3_send_ad_reply(uint8_t addr, uint8_t reply_cmd2, uint16_t ad_value)
+{
+    uint8_t frame[USART3_FRAME_LEN];
+    frame[0] = 0xFF;
+    frame[1] = addr;
+    frame[2] = 0x64;
+    frame[3] = reply_cmd2;
+    frame[4] = (uint8_t)((ad_value >> 8) & 0xFFU);
+    frame[5] = (uint8_t)(ad_value & 0xFFU);
+    uint16_t sum = (uint16_t)addr + 0x64U + (uint16_t)reply_cmd2
+                 + (uint16_t)frame[4] + (uint16_t)frame[5];
+    frame[6] = (uint8_t)(sum & 0xFFU);
+    USART2_SendBlocking(frame, USART3_FRAME_LEN);
+}
+
+/* 
  * Execute the command buffer.
  * buffer expected to be the full 7-byte frame starting with 0xFF.
  * The payload is at offset 1.
@@ -263,25 +284,43 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
         return;
     }
 
-    // zoom正转: FF 01 00 20 00 00 CHECK
-    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x20 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    // zoom正转: FF ADDR 00 20 Data_H Data_L CHECK
+    // data=0 → 持续转动；data≠0 → 小步走(步数 = Data*8)
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x20)
     {
-        if (gZoom_info.max_speed == 0U)
+        uint16_t step = ((uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2));
+        if (step == 0U)
         {
-            gZoom_info.max_speed = 1U;
+            if (gZoom_info.max_speed == 0U)
+            {
+                gZoom_info.max_speed = 1U;
+            }
+            motor_continue_move(ZOOM_MOTOR, 0, gZoom_info.max_speed);
         }
-        motor_continue_move(ZOOM_MOTOR, 0, gZoom_info.max_speed);
+        else
+        {
+            MS_Jog_Step_Move(ZOOM_MOTOR, step * 8U, ZOOM_MOVE_MIN_DIR);
+        }
         return;
     }
 
-    // zoom反转: FF 01 00 40 00 00 CHECK
-    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x40 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    // zoom反转: FF ADDR 00 40 Data_H Data_L CHECK
+    // data=0 → 持续转动；data≠0 → 小步走(步数 = Data*8)
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x40)
     {
-        if (gZoom_info.max_speed == 0U)
+        uint16_t step = ((uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2));
+        if (step == 0U)
         {
-            gZoom_info.max_speed = 1U;
+            if (gZoom_info.max_speed == 0U)
+            {
+                gZoom_info.max_speed = 1U;
+            }
+            motor_continue_move(ZOOM_MOTOR, 1, gZoom_info.max_speed);
         }
-        motor_continue_move(ZOOM_MOTOR, 1, gZoom_info.max_speed);
+        else
+        {
+            MS_Jog_Step_Move(ZOOM_MOTOR, step * 8U, ZOOM_MOVE_MAX_DIR);
+        }
         return;
     }
 
@@ -325,6 +364,24 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
         return;
     }
 #endif
+    // 获取Focus AD值: FF ADDR 64 02 00 00 CHECK
+    // 回复: FF ADDR 64 03 Data_H Data_L CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x03)
+    {
+        int16_t ad = Average_AD_value(FOCUS_AD);
+        usart3_send_ad_reply(cmd.addr, 0x03, (uint16_t)ad);
+        return;
+    }
+
+    // 获取Zoom AD值: FF ADDR 64 04 00 00 CHECK
+    // 回复: FF ADDR 64 05 Data_H Data_L CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x05)
+    {
+        int16_t ad = Average_AD_value(ZOOM_AD);
+        usart3_send_ad_reply(cmd.addr, 0x05, (uint16_t)ad);
+        return;
+    }
+#if 0
     // zoom正转小步走: FF ADDR 64 17 stepH stepL CHECK
     if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x17)
     {
@@ -368,4 +425,5 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
         }
         return;
     }
+        #endif
 }
