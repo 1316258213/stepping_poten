@@ -2,6 +2,7 @@
 #include "adc.h"
 #include "usart2.h"
 #include "bsp_41949.h"
+#include "motor_pos_ctrl.h"
 #include "flash.h"
 #include "lens_ctl.h"
 #include "spi.h"
@@ -324,25 +325,43 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
         return;
     }
 
-    // focus正转: FF 01 01 00 00 00 CHECK
-    if (cmd.cmd1 == 0x01 && cmd.cmd2 == 0x00 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    // focus正转: FF ADDR 01 00 Data_H Data_L CHECK
+    // data=0 → 持续转动；data≠0 → 小步走(步数 = Data*8)
+    if (cmd.cmd1 == 0x01 && cmd.cmd2 == 0x00)
     {
-        if (gFocus_info.max_speed == 0U)
+        uint16_t step = ((uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2));
+        if(step ==0U)
         {
-            gFocus_info.max_speed = 1U;
+            if (gFocus_info.max_speed == 0U)
+            {
+                gFocus_info.max_speed = 1U;
+            }
+            motor_continue_move(FOCUS_MOTOR, 0, gFocus_info.max_speed);
         }
-        motor_continue_move(FOCUS_MOTOR, 0, gFocus_info.max_speed);
+        else
+        {
+            MS_Jog_Step_Move(FOCUS_MOTOR, step * 8U, FOCUS_MOVE_MIN_DIR);
+        }
         return;
     }
 
-    // focus反转: FF 01 00 80 00 00 CHECK
-    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x80 && cmd.data1 == 0x00 && cmd.data2 == 0x00)
+    // focus反转: FF ADDR 00 80 Data_H Data_L CHECK
+    // data=0 → 持续转动；data≠0 → 小步走(步数 = Data*8)
+    if (cmd.cmd1 == 0x00 && cmd.cmd2 == 0x80)
     {
-        if (gFocus_info.max_speed == 0U)
+        uint16_t step = ((uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2));
+        if(step ==0U)
         {
-            gFocus_info.max_speed = 1U;
+            if (gFocus_info.max_speed == 0U)
+            {
+                gFocus_info.max_speed = 1U;
+            }
+            motor_continue_move(FOCUS_MOTOR, 1, gFocus_info.max_speed);
         }
-        motor_continue_move(FOCUS_MOTOR, 1, gFocus_info.max_speed);
+        else
+        {
+            MS_Jog_Step_Move(FOCUS_MOTOR, step * 8U, FOCUS_MOVE_MAX_DIR);
+        }
         return;
     }
 #if 0
@@ -381,6 +400,24 @@ void USART3_ExecuteCommand(uint8_t *frame_buffer)
         usart3_send_ad_reply(cmd.addr, 0x05, (uint16_t)ad);
         return;
     }
+
+    // Focus电位器定位: FF ADDR 64 15 Target_H Target_L CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x15)
+    {
+        uint16_t target = (uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2);
+        printf("DBG:Focus target=%u (0x%04X)\r\n", target, target);
+        MotorPosCtrl_SetTarget(&g_focus_pos_ctx, target);
+        return;
+    }
+
+    // Zoom电位器定位: FF ADDR 64 13 Target_H Target_L CHECK
+    if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x13)
+    {
+        uint16_t target = (uint16_t)(((uint16_t)cmd.data1 << 8) | (uint16_t)cmd.data2);
+        MotorPosCtrl_SetTarget(&g_zoom_pos_ctx, target);
+        return;
+    }
+
 #if 0
     // zoom正转小步走: FF ADDR 64 17 stepH stepL CHECK
     if (cmd.cmd1 == 0x64 && cmd.cmd2 == 0x17)

@@ -30,6 +30,7 @@
 #include "bsp_41949.h"
 #include "lens_ctl.h"
 #include "bsp_delay.h"
+#include "motor_pos_ctrl.h"
 #include <stdio.h>
 /* USER CODE END Includes */
 
@@ -159,12 +160,12 @@ void MX_FREERTOS_Init(void) {
 
   /* Create the thread(s) */
   /* definition and creation of LensControl */
-    osThreadDef(LensControl, LensControlTask, osPriorityAboveNormal, 0, 128);
+  osThreadDef(LensControl, LensControlTask, osPriorityNormal, 0, 128);
   Lens_ControlHandle = osThreadCreate(osThread(LensControl), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
-    osThreadDef(usart3_frame, StartUsart3FrameTask, osPriorityNormal, 0, 128);
+  osThreadDef(usart3_frame, StartUsart3FrameTask, osPriorityNormal, 0, 128);
   usart3_frameHandle = osThreadCreate(osThread(usart3_frame), NULL);
   /* USER CODE END RTOS_THREADS */
 
@@ -285,6 +286,8 @@ void LensControlTask(void const *argument)
         (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(LENS_CONTROL_FALLBACK_MS));
         Lens_Control();
         Lens_Linkage_Action();
+        MotorPosCtrl_Run(&g_focus_pos_ctx);
+        MotorPosCtrl_Run(&g_zoom_pos_ctx);
         //Lens_Focus_Durability();
         //Lens_IrisZoom_Simple_Aging_Run();
         //MS41949_Set();

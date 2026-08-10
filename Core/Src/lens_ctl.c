@@ -3,8 +3,10 @@
 #include "flash.h"
 #include "bsp_delay.h" // For HAL_Delay
 #include "usart.h" // For USART_SendData mock/replacement
+#include "motor_pos_ctrl.h"
 #include <stdio.h>
 #include <string.h>
+#include "adc.h"
 
 #define LIMIT_DET_INTERVAL_COUNT 1000 // ~1s based on measured ~50000 ≈ 100ms
 #define FOCUS_MOVE_INFINITY_STEP 65535
@@ -13,6 +15,10 @@
 Focus_data_t gFocus_info = {0};
 IRIS_data_t gIris_info = {0};
 ZOOM_data_t gZoom_info = {0};
+
+/* 电位器位置控制上下文 */
+MotorPosCtrl_Ctx g_focus_pos_ctx;
+MotorPosCtrl_Ctx g_zoom_pos_ctx;
 
 uint8_t focus_start_timer = 0;
 uint16_t focus_time_cnt = 0;
@@ -187,12 +193,24 @@ void Lens_Ctrl_Init(void)
             printf("DBG:Applied zoom delta %d\r\n", (int)zoom_delta);
         }
     }
+
+    /* 电位器位置控制初始化 */
+    MotorPosCtrl_Init(&g_focus_pos_ctx, FOCUS_MOTOR, FOCUS_AD);
+    MotorPosCtrl_SetDir(&g_focus_pos_ctx, MS41949_MOTOR_CCW);
+    MotorPosCtrl_SetDeadband(&g_focus_pos_ctx, 2);
+    MotorPosCtrl_SetStagedParams(&g_focus_pos_ctx, 200, 50, 8, 4, 1, 8);
+
+    MotorPosCtrl_Init(&g_zoom_pos_ctx, ZOOM_MOTOR, ZOOM_AD);
+    MotorPosCtrl_SetDir(&g_zoom_pos_ctx, MS41949_MOTOR_CCW); /* CCW 使 ADC 增大 */
+    MotorPosCtrl_SetDeadband(&g_zoom_pos_ctx, 2);
+    MotorPosCtrl_SetStagedParams(&g_zoom_pos_ctx, 200, 50, 8, 4, 1, 8);
 }
 
 void motor_continue_move(uint8_t motor, uint8_t action, uint16_t speed)
 {
     if (motor == FOCUS_MOTOR)
     {
+        MotorPosCtrl_Stop(&g_focus_pos_ctx);  /* 中断位置控制 */
         gFocus_info.ctrl.task_id = LENS_TASK_FOCUS_MANUAL_MOVE;
         gFocus_info.target_dir = action; // 0:CW, 1:CCW, 2:STOP
         if (action != 2U && speed > 0U)
@@ -213,6 +231,7 @@ void motor_continue_move(uint8_t motor, uint8_t action, uint16_t speed)
     }
     else
     {
+        MotorPosCtrl_Stop(&g_zoom_pos_ctx);    /* 中断位置控制 */
         gZoom_info.ctrl.task_id = LENS_TASK_ZOOM_MANUAL_MOVE;
         gZoom_info.target_dir = action; 
         if (action != 2U && speed > 0U)
@@ -341,8 +360,12 @@ void motor_position_get(void)
 
 void Lens_Control(void)
 {
-    // Focus Tasks
-    if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_MANUAL_MOVE) //{
+    /* 电位器位置闭环激活时，跳过对应轴的手动移动，避免寄存器冲突 */
+    uint8_t focus_pos_active = MotorPosCtrl_IsRunning(&g_focus_pos_ctx);
+    uint8_t zoom_pos_active  = MotorPosCtrl_IsRunning(&g_zoom_pos_ctx);
+
+    // Focus Tasks（位置控制激活时跳过手动移动）
+    if (!focus_pos_active && gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_MANUAL_MOVE) //{
         Lens_Manual_Focus_move();
     // } else if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_DURABILITY_TEST) {
     //     Lens_Focus_Durability();
@@ -359,8 +382,8 @@ void Lens_Control(void)
     //     Lens_Iris_Calibration();
     // }
     
-    // Zoom Tasks
-    if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_MANUAL_MOVE) //{
+    // Zoom Tasks（位置控制激活时跳过手动移动）
+    if (!zoom_pos_active && gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_MANUAL_MOVE) //{
         Lens_Manual_Zoom_move();
     // } else if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_DURABILITY_TEST) {
     //     Lens_Zoom_Durability();
@@ -374,8 +397,10 @@ void Lens_Control(void)
     }
     else
     {
-        /* 持续转动步数补充：低于阈值时重新填满，防止有限步数走完后意外停止 */
-        if (gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_MANUAL_MOVE
+        /* 持续转动步数补充：低于阈值时重新填满，防止有限步数走完后意外停止。
+         * 位置控制激活时跳过补充，由 MotorPosCtrl_Run 自行管理步数。 */
+        if (!focus_pos_active
+            && gFocus_info.ctrl.task_id == LENS_TASK_FOCUS_MANUAL_MOVE
             && gFocus_info.target_dir != 2U
             && A_remain_step > 0U
             && A_remain_step < 2000U)
@@ -389,7 +414,8 @@ void Lens_Control(void)
         {
             MS_Set_Remain_Step(IRIS_MOTOR_INTERFACE, 0xFFFFU);
         }
-        if (gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_MANUAL_MOVE
+        if (!zoom_pos_active
+            && gZoom_info.ctrl.task_id == LENS_TASK_ZOOM_MANUAL_MOVE
             && gZoom_info.target_dir != 2U
             && D_remain_step > 0U
             && D_remain_step < 2000U)

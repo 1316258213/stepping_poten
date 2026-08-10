@@ -1130,6 +1130,9 @@
           <name>$PROJ_DIR$\..\Core\Src\lens_ctl.c</name>
         </file>
         <file>
+          <name>$PROJ_DIR$\..\Core\Src\motor_pos_ctrl.c</name>
+        </file>
+        <file>
           <name>$PROJ_DIR$\..\Core\Src\usart1.c</name>
         </file>
         <file>

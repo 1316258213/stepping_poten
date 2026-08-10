@@ -71,10 +71,22 @@ void Error_Handler(void);
 #define MS41949_RS_GPIO_Port GPIOB
 #define LED_IO_Pin GPIO_PIN_12
 #define LED_IO_GPIO_Port GPIOA
+#define FOCUS_PI_LOW_Pin GPIO_PIN_1
+#define FOCUS_PI_LOW_GPIO_Port GPIOC
+#define FOCUS_PI_HIGH_Pin GPIO_PIN_1
+#define FOCUS_PI_HIGH_GPIO_Port GPIOB
+#define IRIS_PI_HIGH_Pin GPIO_PIN_12
+#define IRIS_PI_HIGH_GPIO_Port GPIOB
+#define IRIS_PI_LOW_Pin GPIO_PIN_13
+#define IRIS_PI_LOW_GPIO_Port GPIOB
+#define ZOOM_PI_LOW_Pin GPIO_PIN_14
+#define ZOOM_PI_LOW_GPIO_Port GPIOB
+#define ZOOM_PI_HIGH_Pin GPIO_PIN_15
+#define ZOOM_PI_HIGH_GPIO_Port GPIOB
 
-/* USER CODE BEGIN Private defines */
+    /* USER CODE BEGIN Private defines */
 
-/* USER CODE END Private defines */
+    /* USER CODE END Private defines */
 
 #ifdef __cplusplus
 }

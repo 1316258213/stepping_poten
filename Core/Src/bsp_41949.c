@@ -181,6 +181,8 @@ volatile uint8_t linkage_speed_method = LINKAGE_SPEED_METHOD_RATIO;
 
 uint32_t addr24_value, addr25_value, addr29_value, addr2A_value, addr09_value, addr0A_value;
 uint8_t speed_level_A, speed_level_B, speed_level_D;
+/* 位置控制旁路标志：置1时 MS_Update_Lens_*_Ctrl 跳过加减速，直接用 max_speed */
+uint8_t pos_ctrl_bypass_A, pos_ctrl_bypass_B, pos_ctrl_bypass_D;
 volatile uint16_t A_remain_step, B_remain_step, D_remain_step;
 uint8_t last_A_psum, last_B_psum, last_D_psum;
 volatile uint8_t new_vd_A_flg, new_vd_B_flg, new_vd_D_flg;
@@ -716,6 +718,33 @@ void MS_Update_Lens_A_Ctrl(void)
     uint8_t psum = 0;
     uint8_t cur_dir = (addr24_value & (1 << MOTOR_DIR_BIT)) >> MOTOR_DIR_BIT; // 电机方向0/1
 
+    /* 位置控制旁路：跳过加减速，直接用目标速度，避免小步数时速度起不来 */
+    if (pos_ctrl_bypass_A)
+    {
+        if (A_remain_step == 0)
+        {
+            MS_Set_A_Stop();
+            start_step_Acount = 0;
+            pos_ctrl_bypass_A = 0;
+            return;
+        }
+        /* 同步方向寄存器（正常路径在加减速逻辑里做，旁路需要自己做） */
+        if (motor_A_target_dir != cur_dir)
+        {
+            addr24_value &= ~(1 << MOTOR_DIR_BIT);
+            if (motor_A_target_dir != MS41949_MOTOR_CW)
+                addr24_value |= (1 << MOTOR_DIR_BIT);
+        }
+        speed_level_A = gFocus_info.max_speed;
+        psum = A_PSUM[speed_level_A];
+        MS_Set_A_Run_Register(psum, A_INTCTA[speed_level_A]);
+        if (A_remain_step > 0)
+        {
+            start_step_Acount = 1;
+        }
+        return;
+    }
+
     /* 停止逻辑：如果剩余步数为0，且速度已降为0，则停止；否则继续减速 */
     if (A_remain_step == 0)
     {
@@ -884,6 +913,30 @@ void MS_Update_Lens_B_Ctrl(void)
     uint8_t psum = 0;
     uint8_t cur_dir = (addr29_value & (1 << MOTOR_DIR_BIT)) >> MOTOR_DIR_BIT;
 
+    /* 位置控制旁路：跳过加减速，直接用目标速度 */
+    if (pos_ctrl_bypass_B)
+    {
+        if (B_remain_step == 0)
+        {
+            MS_Set_B_Stop();
+            start_step_Bcount = 0;
+            pos_ctrl_bypass_B = 0;
+            return;
+        }
+        if (motor_B_target_dir != cur_dir)
+        {
+            addr29_value &= ~(1 << MOTOR_DIR_BIT);
+            if (motor_B_target_dir != MS41949_MOTOR_CW)
+                addr29_value |= (1 << MOTOR_DIR_BIT);
+        }
+        speed_level_B = gIris_info.max_speed;
+        psum = B_PSUM[speed_level_B];
+        MS_Set_B_Run_Register(psum, B_INTCTB[speed_level_B]);
+        if (B_remain_step > 0)
+            start_step_Bcount = 1;
+        return;
+    }
+
     if (linkage_const_speed_mode)
     {
         if (B_remain_step == 0)
@@ -1047,6 +1100,30 @@ void MS_Update_Lens_D_Ctrl(void)
     uint16_t stop_require_step1 = 0, stop_require_step2 = 0;
     uint8_t psum = 0;
     uint8_t cur_dir = (addr09_value & (1 << MOTOR_DIR_BIT)) >> MOTOR_DIR_BIT;
+
+    /* 位置控制旁路：跳过加减速，直接用目标速度 */
+    if (pos_ctrl_bypass_D)
+    {
+        if (D_remain_step == 0)
+        {
+            MS_Set_D_Stop();
+            start_step_Dcount = 0;
+            pos_ctrl_bypass_D = 0;
+            return;
+        }
+        if (motor_D_target_dir != cur_dir)
+        {
+            addr09_value &= ~(1 << MOTOR_DIR_BIT);
+            if (motor_D_target_dir != MS41949_MOTOR_CW)
+                addr09_value |= (1 << MOTOR_DIR_BIT);
+        }
+        speed_level_D = gZoom_info.max_speed;
+        psum = D_PSUM[speed_level_D];
+        MS_Set_D_Run_Register(psum, D_INTCTD[speed_level_D]);
+        if (D_remain_step > 0)
+            start_step_Dcount = 1;
+        return;
+    }
 
     if (linkage_const_speed_mode)
     {
